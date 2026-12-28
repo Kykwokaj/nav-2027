@@ -109,5 +109,5 @@ not the LiDAR's position: the meshes hold it. In gimbal axes, from the yaw axis 
   cloud's axes (Mid-360 user manual, 2024).
 - The yaw axis is at the chassis centre to within 0.1 mm.
 
-Check on the robot: the connector points backwards, the mounting face is 0.525 m above the ground, and
-the LiDAR is on the barrel's left. The suspension can change the height.
+On the robot, standing still, TriLIO's map put the floor 0.531 m under the IMU: 9 mm from the model.
+Still to check there: the connector points backwards, and the LiDAR is on the barrel's left.
