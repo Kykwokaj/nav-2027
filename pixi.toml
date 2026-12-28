@@ -1,7 +1,8 @@
 [workspace]
 name = "nav-2027"
 channels = ["https://prefix.dev/robostack-jazzy", "conda-forge"]
-platforms = ["osx-arm64", "linux-64"]
+# livox-ros-driver2 is built for macOS 14 and newer.
+platforms = [{ name = "osx-arm64-macos-14-0", subdir = "osx-arm64", macos = "14.0" }, "linux-64"]
 
 [dependencies]
 python = "3.12.*"
@@ -29,10 +30,6 @@ ros-jazzy-nav2-map-server = "*"
 ros-jazzy-foxglove-bridge = "*"
 # livox_ros_driver2/msg/CustomMsg, which TriLIO subscribes to.
 ros-jazzy-livox-ros-driver2 = "*"
-
-# livox-ros-driver2 is built for macOS 14 and newer.
-[system-requirements]
-macos = "14.0"
 
 [target.linux-64.dependencies]
 elfutils = "*"
