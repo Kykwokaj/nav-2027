@@ -1,0 +1,26 @@
+sentry_link:
+  ros__parameters:
+    # allow_motion_output and fake_board_port are launch arguments. Without motion output the node
+    # only listens: it never sends a velocity.
+
+    # Send zero velocity when /cmd_vel has been silent for this long, in seconds.
+    cmd_vel_timeout: 0.2
+    # What the chassis does under the gimbal while it follows /cmd_vel:
+    #   0 turn at angular.z, up to 4.7 rad/s
+    #   1 spin at the board's own 4.7 rad/s
+    #   2 turn to face where the gimbal does
+    # Without a fresh /cmd_vel it holds still in every mode.
+    rotation_mode: 0
+
+chassis_odometry:
+  ros__parameters:
+    # The LiDAR's mounting, NOT MEASURED YET. Metres and radians.
+
+    # The yaw axis from the chassis centre, x forward and y left. Keep z at 0.
+    yaw_axis_in_chassis: [0.0, 0.0, 0.0]
+    # The MID360's IMU from the yaw axis, in gimbal axes. z is its height above the ground.
+    imu_in_gimbal: [0.0, 0.0, 0.0]
+    # The IMU's roll, pitch and yaw in gimbal axes (roll first). Roll pi is upside down.
+    imu_rpy_in_gimbal: [3.141592653589793, 0.0, 0.0]
+    # Publish nothing when the gimbal angle is older than this at the odometry's stamp, in seconds.
+    max_joint_age: 0.02

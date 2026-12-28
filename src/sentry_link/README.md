@@ -1,0 +1,95 @@
+# sentry_link
+
+Two nodes:
+
+- `sentry_link` owns the USB link to the sentry's chassis board. It sends `/cmd_vel` to the board and
+  publishes the gimbal yaw, the gimbal board's IMU, the wheel velocity and the link status.
+- `chassis_odometry` moves TriLIO's odometry from the LiDAR's IMU to the chassis centre, and
+  publishes `/chassis/odometry` and `odom → base_link`.
+
+`docs/interfaces.md` lists the topics and frames.
+
+Ported from `sentry-nav-ros2`, branch `feat/20261226-final2`, commit `ac3cd25a`,
+`ros2_ws/src/decision_node` (`cusz_*` and `gimbal_chassis_odometry_node`).
+
+## Run
+
+```bash
+ros2 launch sentry_link sentry_link.launch.py                             # listens only
+ros2 launch sentry_link sentry_link.launch.py allow_motion_output:=true   # can move the robot
+ros2 topic echo /chassis/link_status
+```
+
+`config/sentry_link.yaml` holds the other parameters. Measure the LiDAR's mounting and fill it in
+there first.
+
+Without a robot, run the fake board in one terminal and the nodes in another. It drives an ideal
+chassis with the commands it receives. `--gimbal-rate` turns its gimbal, and `--in-battle` makes it
+spin when commands stop.
+
+```bash
+ros2 run sentry_link fake_board.py
+ros2 launch sentry_link sentry_link.launch.py fake_board_port:=47100 allow_motion_output:=true
+```
+
+## USB
+
+The board is `C0DE:CAFE`, with one vendor interface that the node opens through libusb. A normal user
+needs a udev rule:
+
+```text
+SUBSYSTEM=="usb", ATTR{idVendor}=="c0de", ATTR{idProduct}=="cafe", MODE="0666"
+```
+
+**Only one process can open the interface, and the vision program (`vision-2027`) uses the same one.
+Navigation and vision cannot run together yet.**
+
+The node deselects and reselects the USB configuration each time it opens the board. Without that,
+the board's bulk IN endpoint can stay silent after a restart (fleet-2027 issue 146). The node also
+reopens the link when no packet arrives within 1 s of opening, or for 0.5 s later on.
+
+## Messages
+
+The layouts are those of fleet-2027 `feat/sentry-tuning` at `ccfc501b`. `src/protocol.hpp` has the
+fields. The node accepts USB protocol 4.x (`bcdDevice`) and navigation protocol 1 (in `0x20`).
+
+| Kind | Message | Direction | Rate | Becomes |
+|---|---|---|---|---|
+| `0x80`, `0x01` | clock sync | PC ↔ board | 25 Hz | stamps on PC time |
+| `0xA0` | velocity | PC → board | 50 Hz | from `/cmd_vel` |
+| `0x10` | IMU | board → PC | 1 kHz | `/gimbal/imu` |
+| `0x11` | gimbal encoders | board → PC | 1 kHz | `/gimbal/joint_states` at about 200 Hz |
+| `0x20` | command answer | board → PC | each `0xA0`, and 20 Hz | `/chassis/link_status` |
+| `0x21` | wheel velocity | board → PC | 200 Hz | `/chassis/wheel_velocity`, when valid |
+
+- The board sends nothing unless a packet reached it in the last 200 ms. Clock sync keeps it talking.
+- `0x10` is stamped when the chassis board relays it, not when the gimbal board samples it.
+
+## Motion
+
+- With `allow_motion_output: false`, the default, the node never sends `0xA0`.
+- The board follows `0xA0` only in the remote's navigation mode, and limits it to 1.5 m/s and
+  4.7 rad/s. `angular.z` is the chassis's own turn rate. It does not turn `base_link`, which follows
+  the gimbal.
+- The board drops a command 100 ms after its last frame. **In battle it then spins the chassis at
+  about 9.4 rad/s.** So the node keeps sending zero velocity when `/cmd_vel` is stale or not finite,
+  and until the board confirms the protocol version. Stopping the node in battle starts the spin.
+- The stamp of `/cmd_vel` becomes the reference time, and the board corrects for how far the gimbal
+  has turned since. Without a stamp, with one from the future or more than 1 s old, or without clock
+  sync, the board uses the heading at reception.
+
+## Chassis odometry
+
+- The conversion assumes that the LiDAR turns with the gimbal's yaw at a **fixed pitch**. Whether it
+  also pitches with the barrel is not confirmed. If it does, the result is wrong whenever the barrel
+  moves, and the conversion needs the pitch encoder too.
+- The LiDAR's stamps must be on the PC's clock, because the gimbal yaw is looked up at the odometry's
+  stamp. With no yaw within `max_joint_age` the node publishes nothing and warns.
+- While TriLIO reports itself lost, the node publishes nothing, so the planner stops.
+- The twist is in `base_link`. The covariances are zero, which means unknown.
+- TriLIO starts `odom` at the LiDAR's IMU, so the floor is at minus the IMU's height in `odom`.
+
+## Not verified
+
+Nothing here has run with the real board: USB, clock sync accuracy, and the signs of the yaw and wheel
+velocities all need a check on the robot.

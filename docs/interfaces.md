@@ -50,10 +50,12 @@ because the LiDAR is upside down. Never assume the robot starts facing `odom`'s 
 | `/nav/arrived` | `std_msgs/Bool`, latched | `nav_planner` → decision |
 
 `/cmd_vel`'s stamp is the time of the pose used to turn the velocity into `base_link`, not the send
-time. `sentry_link` sends it as the board's reference time.
+time. `sentry_link` sends it as the board's reference time. Its `angular.z` is the chassis's own turn
+rate. It does not turn `base_link`, which follows the gimbal.
 
 ## Losing input
 
+- `chassis_odometry` goes silent when TriLIO is lost or the gimbal yaw is stale.
 - `nav_planner` publishes zero velocity when the pose or cloud is stale.
 - `sentry_link` sends zero velocity when `/cmd_vel` is stale, and never stops sending. Once frames
   stop for 100 ms, the board spins the chassis at about 9.4 rad/s in battle and holds it still
