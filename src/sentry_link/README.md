@@ -107,7 +107,8 @@ not the LiDAR's position: the meshes hold it. In gimbal axes, from the yaw axis 
   the cable connector at the back. Livox's X axis points away from the connector, so along the barrel.
 - The cloud origin is 47.0 mm from the mounting face, and the IMU is at (11.0, 23.29, -44.12) mm in the
   cloud's axes (Mid-360 user manual, 2024).
+- Checked on the robot on 2026-12-28: the directions its own body blocks match the CAD best at a yaw of 0
+  (correlation 0.72), and not at 90, 180 or 270 degrees (below 0). This is good to a few degrees.
 - The yaw axis is at the chassis centre to within 0.1 mm.
 
 On the robot, standing still, TriLIO's map put the floor 0.531 m under the IMU: 9 mm from the model.
-Still to check there: the connector points backwards, and the LiDAR is on the barrel's left.
