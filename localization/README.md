@@ -95,7 +95,10 @@ use the height difference.
   `mapping.toml`. The sensor is still for about 260 s, moves about 8 m, then stops. Tracking held and
   the grid's walls are straight. There was no ground truth.
 
-Not tested: the live MID360 driver, this robot, fast spin on real data, localizing in a real map,
-starting away from the map's origin, and Linux.
+- **On the robot,** 2026-12-28: mapping an 8 m corridor, then localizing in that map after a restart 4 m from
+  its origin, with a `start_zone` of 5 x 9 m. The position matched the one before the restart to a few
+  centimetres. It took more than 20 s to localize.
+
+Not tested: fast spin on real data, and driving in match mode.
 
 Known problems are in [TRILIO_ISSUES.md](TRILIO_ISSUES.md).
