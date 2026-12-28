@@ -28,6 +28,7 @@
   <exec_depend>sentry_link_msgs</exec_depend>
   <exec_depend>std_msgs</exec_depend>
   <exec_depend>tf2_ros</exec_depend>
+  <!-- trilio_ros comes from localization/install.sh, mujoco and mid360_sim from pixi.toml. -->
   <exec_depend>topic_tools</exec_depend>
 
   <test_depend>launch_testing</test_depend>

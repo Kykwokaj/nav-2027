@@ -15,20 +15,18 @@ def rotate(angle, x, y):
     return c * x - s * y, s * x + c * y
 
 
-class Robot:
-    """A disc in the map frame. `yaw` is base_link's heading, which is the gimbal's."""
+class Board:
+    """How the gimbal board turns velocity commands into a velocity in the world."""
 
-    def __init__(self, world, pose, now, radius=0.35, delay=0.05, acceleration=3.0, gimbal_rate=0.0):
-        self.world, self.radius = world, radius
-        self.x, self.y, self.yaw = pose
-        self.time = now
-        self.delay, self.acceleration, self.gimbal_rate = delay, acceleration, gimbal_rate
-        self.velocity = (0.0, 0.0)          # map axes
+    def __init__(self, yaw, now, delay):
+        self.delay = delay
         self.commands = deque([(-math.inf, (0.0, 0.0))])    # reception time, velocity in map axes
-        self.yaws = deque([(now, self.yaw)])
-        self.contact = False
-        self.collisions = 0
-        self.clearance = world.clearance(self.x, self.y) - radius
+        self.yaws = deque([(now, yaw)])     # base_link's heading, which is the gimbal's. Not wrapped
+
+    def turned(self, now, yaw):
+        self.yaws.append((now, yaw))
+        while self.yaws[0][0] < now - HISTORY:
+            self.yaws.popleft()
 
     def command(self, now, stamp, vx, vy):
         """Fix a base_link velocity in the world with the yaw at `stamp`, as the board does."""
@@ -59,6 +57,21 @@ class Robot:
         received, velocity = self.commands[0]
         return velocity if 0 <= seen - received <= TIMEOUT else (0.0, 0.0)
 
+
+class Robot(Board):
+    """A disc in the map frame. `yaw` is base_link's heading, which is the gimbal's."""
+
+    def __init__(self, world, pose, now, radius=0.35, delay=0.05, acceleration=3.0, gimbal_rate=0.0):
+        super().__init__(pose[2], now, delay)
+        self.world, self.radius = world, radius
+        self.x, self.y, self.yaw = pose
+        self.time = now
+        self.acceleration, self.gimbal_rate = acceleration, gimbal_rate
+        self.velocity = (0.0, 0.0)          # map axes
+        self.contact = False
+        self.collisions = 0
+        self.clearance = world.clearance(self.x, self.y) - radius
+
     def advance(self, now):
         while now - self.time > 1e-9:
             self.step(min(STEP, now - self.time))
@@ -66,9 +79,7 @@ class Robot:
     def step(self, dt):
         self.time += dt
         self.yaw += self.gimbal_rate * dt       # not wrapped, so the history interpolates
-        self.yaws.append((self.time, self.yaw))
-        while self.yaws[0][0] < self.time - HISTORY:
-            self.yaws.popleft()
+        self.turned(self.time, self.yaw)
 
         goal = self.target(self.time)
         dvx, dvy = goal[0] - self.velocity[0], goal[1] - self.velocity[1]

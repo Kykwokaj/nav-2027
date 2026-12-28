@@ -42,3 +42,7 @@ elfutils = "*"
 [tasks]
 build = "colcon build --base-paths src --cmake-args -DCMAKE_BUILD_TYPE=Release -DPython3_EXECUTABLE=$CONDA_PREFIX/bin/python"
 test = "colcon test --base-paths src && colcon test-result --verbose"
+
+[pypi-dependencies]
+# The MuJoCo simulator. From PyPI, because the conda package downgrades libraries that ROS uses.
+mid360-sim-adapters = { git = "https://github.com/hxyulin/mid360-sim", rev = "680f1226d76e5bda8d846d2f2ecdc466595a1adc", subdirectory = "integrations/python", extras = ["mujoco"] }

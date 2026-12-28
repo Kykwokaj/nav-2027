@@ -11,7 +11,7 @@ setup(
     data_files=[
         ('share/ament_index/resource_index/packages', [f'resource/{name}']),
         (share, ['package.xml']),
-        *((f'{share}/{folder}', glob(f'{folder}/*.*')) for folder in ('launch', 'config', 'maps', 'tours')),
+        *((f'{share}/{folder}', glob(f'{folder}/*.*')) for folder in ('launch', 'config', 'maps', 'tours', 'worlds')),
     ],
     install_requires=['setuptools'],
     extras_require={'test': ['pytest']},     # makes colcon test run pytest
@@ -22,6 +22,7 @@ setup(
     license='Unspecified',
     entry_points={'console_scripts': [
         f'sim_robot = {name}.sim_robot:main',
+        f'mujoco_sim = {name}.mujoco_sim:main',
         f'goal_tour = {name}.goal_tour:main',
         f'preflight = {name}.preflight:main',
         f'wait_for_lidar = {name}.wait_for_lidar:main',

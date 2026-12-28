@@ -47,6 +47,42 @@ from the robot itself.
 Maps: `test` is drawn by `scripts/make_test_map.py`. `innowing` is last season's. Its tour starts at
 `start:="-1.1 0.2 0"`.
 
+## Simulation with TriLIO
+
+`mujoco.launch.py` replaces only the Livox driver and the gimbal board. TriLIO, `chassis_odometry` and the
+planner run as on the robot. Build TriLIO first, see [localization](../../localization/README.md).
+
+```sh
+source localization/.trilio/install/setup.bash
+ros2 launch nav_bringup mujoco.launch.py foxglove:=true
+ros2 run nav_bringup goal_tour src/nav_bringup/tours/open.yaml
+ros2 launch nav_bringup mujoco.launch.py world:=test start:="1.5 1.5 0" people:="4 4 8 4 1.0"
+```
+
+| Argument | Meaning |
+|---|---|
+| `world` | A name in `worlds/` or `maps/`, or a path to an MJCF `.xml` or a map `.yaml` |
+| `known_map` | `false` hides the map of a `.yaml` world from the planner. A scene never has one |
+| `start` | `"x y yaw"` in the world |
+| `gimbal_rate`, `spin_rate` | How fast the gimbal and the chassis turn, in rad/s. They start once TriLIO tracks, and `ros2 param set /sim_robot` changes them |
+| `obstacles` | Extra cylinders: `"x y radius ..."` |
+| `people` | People who walk there and back: `"x0 y0 x1 y1 speed ..."` |
+
+- `/sim/localization_error` is the distance in m between TriLIO's position and the true one. The simulator
+  puts `odom` in the world once, at TriLIO's first position, so this is TriLIO's drift.
+- `ros2 param set /sim_robot send_cloud false` silences the LiDAR, and `send_odometry` the board.
+- `/sim/pose` is the true pose, and `/sim/clearance` the free distance around the chassis' box.
+- In a scene, geoms in group 2 are ground to drive on. The robot collides with everything else.
+- It follows the wall clock and says so when it cannot keep up. `innowing` has 2,700 wall boxes and is only
+  just fast enough on an M5 Max, alone.
+- Use `sim.launch.py` for quick checks of the planner. It needs no TriLIO.
+
+The scan pattern and the rays come from [mid360-sim](https://github.com/hxyulin/mid360-sim). On top of that:
+1.5 cm of range noise, IMU noise and bias, and the turret that hides the area behind and to the right. The
+hidden directions agree with a recording of 2026-12-28 to about 15 degrees. **From one drive and not measured
+directly:** the chassis reaches a new speed with a lag of 0.25 s after 0.02 s. **Guesses:** 5 m/s² at most, a
+grip of 6 m/s², and the weight. There is no wheel slip, no vibration and no suspension.
+
 ## Robot
 
 `robot.sh` in the repo's root runs `ros2` with everything sourced, from any directory. With launch arguments

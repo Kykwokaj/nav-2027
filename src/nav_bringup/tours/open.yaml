@@ -1,0 +1,9 @@
+# Start mujoco.launch.py with its defaults: world:=open start:="-9 0 0".
+timeout: 40.0
+tolerance: 0.25
+goals:
+- [-2.0, 0.0]       # past the first cover
+- [6.5, -0.5]       # between the covers
+- [9.0, 5.5]        # behind a pillar
+- [1.0, 2.5]
+- [-9.0, 0.0]
