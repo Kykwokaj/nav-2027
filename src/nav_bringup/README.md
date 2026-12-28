@@ -59,6 +59,8 @@ ros2 launch nav_bringup robot.launch.py mode:=match motion:=true
 ```
 
 - The chassis stays still without `motion:=true`.
+- Goals work in `mapping` too, within 15 m of the start. The map is empty there, so the robot avoids only
+  what the LiDAR sees now.
 - Stop with one Ctrl-C and wait. A second one skips TriLIO's last map save. Without a terminal, run
   `ros2 service call /trilio/save_map std_srvs/srv/Trigger` first, then send SIGINT once, to the
   `ros2 launch` process only. SIGTERM can leave nodes running.

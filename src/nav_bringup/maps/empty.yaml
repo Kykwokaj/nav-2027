@@ -1,0 +1,8 @@
+# 30 m of free floor around the start, for driving on live obstacles alone (mode:=mapping).
+image: empty.png
+mode: trinary
+resolution: 0.05
+origin: [-15.0, -15.0, 0.0]
+negate: 0
+occupied_thresh: 0.65
+free_thresh: 0.25

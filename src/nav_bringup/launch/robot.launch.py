@@ -59,10 +59,12 @@ def start(context):
         yaml_path = Path(value('map')).resolve()
         if not yaml_path.is_file():
             raise RuntimeError(f'no map at {yaml_path}: make one with localization/make_grid.py')
-        frame = map_server(yaml_path)       # TriLIO publishes map to odom
+        frame = []       # TriLIO publishes map to odom
     else:
-        frame = Node(package='tf2_ros', executable='static_transform_publisher',
-                     arguments=['--frame-id', 'map', '--child-frame-id', 'odom'])
+        # The planner needs a map. This one is empty, so only what the LiDAR sees now is an obstacle.
+        yaml_path = Path(get_package_share_directory('nav_bringup')) / 'maps/empty.yaml'
+        frame = [Node(package='tf2_ros', executable='static_transform_publisher',
+                      arguments=['--frame-id', 'map', '--child-frame-id', 'odom'])]
 
     bags = Path(value('record_dir')).expanduser()
     bags.mkdir(parents=True, exist_ok=True)
@@ -71,7 +73,8 @@ def start(context):
         livox_driver(value('lidar_ip'), value('host_ip')),
         include('trilio_ros', 'trilio.launch.py', config=str(trilio_config)),
         include('sentry_link', 'sentry_link.launch.py', allow_motion_output=value('motion')),
-        frame,
+        map_server(yaml_path),
+        *frame,
         nav_planner(),
         # A new file every minute, so a power cut costs little.
         ExecuteProcess(cmd=['ros2', 'bag', 'record', '--storage', 'mcap', '--storage-preset-profile', 'zstd_fast',
