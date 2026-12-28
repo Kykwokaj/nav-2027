@@ -14,7 +14,7 @@ sentry_link:
 
 chassis_odometry:
   ros__parameters:
-    # The LiDAR's mounting, in metres and radians. From the CAD model, NOT CHECKED ON THE ROBOT: see
+    # The LiDAR's mounting, in metres and radians. From the CAD model, checked on the robot: see
     # "LiDAR mounting" in README.md.
 
     # The yaw axis from the chassis centre, x forward and y left. Keep z at 0.

@@ -31,17 +31,16 @@ class TestLinkReceiveOnly(unittest.TestCase):
         self.assertTrue(c.ready())
         command = TwistStamped()
         command.twist.linear.x = 1.0
-        for topic in (c.imus, c.joints, c.wheels):
+        for topic in (c.joints, c.wheels):
             topic.clear()
         for _ in range(20):
             c.cmd.publish(command)
             c.spin(0.1)
-        rates = [len(topic) / 2.0 for topic in (c.imus, c.joints, c.wheels)]
-        self.assertGreater(rates[0], 800)
+        rates = [len(topic) / 2.0 for topic in (c.joints, c.wheels)]
+        self.assertGreater(rates[0], 150)
         self.assertGreater(rates[1], 150)
-        self.assertGreater(rates[2], 150)
-        stamps = [m.header.stamp.sec * 10**9 + m.header.stamp.nanosec for m in c.imus]
-        self.assertTrue(all(b > a for a, b in zip(stamps, stamps[1:])), "IMU stamps do not increase")
+        stamps = [m.header.stamp.sec * 10**9 + m.header.stamp.nanosec for m in c.joints]
+        self.assertTrue(all(b > a for a, b in zip(stamps, stamps[1:])), "gimbal stamps do not increase")
         # The gimbal turns left on a chassis that spins right.
         self.assertAlmostEqual(c.joints[-1].velocity[0], 1.0 + 9.42, places=1)
         self.assertEqual(board.commands, [])

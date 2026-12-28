@@ -87,8 +87,12 @@ link on the chassis board, has no interface 1 and is refused.
 
 ## Not verified
 
-Nothing here has run with the real board: USB, clock sync accuracy, and the signs of the yaw and wheel
-velocities all need a check on the robot.
+On the robot, on 2026-12-28, without motion output: the link opened three times in a row, the gimbal and
+wheel messages came at 200 Hz and up to 2.3 ms old, and the board confirmed protocol 1. While the gimbal
+turned 61 degrees, the computed chassis centre moved 12 mm, so the yaw's sign and the mounting are right.
+
+Not checked yet: `0xA0` and the stop from the remote, the signs of the wheel velocities, and running
+together with the vision program.
 
 ## LiDAR mounting
 
