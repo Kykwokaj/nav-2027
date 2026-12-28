@@ -8,6 +8,7 @@
 
   <buildtool_depend>ament_cmake</buildtool_depend>
   <depend>rog_map</depend>
+  <depend>rcl_interfaces</depend>
   <depend>rclcpp</depend>
   <depend>eigen</depend>
   <depend>geometry_msgs</depend>

@@ -27,6 +27,9 @@ class LiveMap : private rog_map::ROGMap {
   /// `base` is base_link in odom, on the ground. False when no point was usable.
   bool update(const rog_map::PointCloud& cloud, const Eigen::Vector3d& base);
 
+  /// Returns closer to base_link than this are the robot itself.
+  void setRobotRadius(double radius) { params_.robot_radius = radius; }
+
   /// Distance to the nearest obstacle, in the odom frame.
   const DistanceField& field() const { return field_; }
 

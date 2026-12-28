@@ -15,6 +15,8 @@ class VelocityPid {
   };
 
   VelocityPid(Gains gains, double max_speed, double max_acceleration);
+  /// Change the tuning without a jump in the output.
+  void tune(Gains gains, double max_speed, double max_acceleration);
 
   /// `stamp` is the time of `measured` in seconds. With no newer measurement the last output holds.
   Eigen::Vector2d update(const Eigen::Vector2d& desired, const Eigen::Vector2d& measured,

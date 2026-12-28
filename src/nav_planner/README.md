@@ -12,7 +12,9 @@ the same process.
 ros2 run nav_planner nav_planner --ros-args --params-file src/nav_planner/config/nav_planner.yaml
 ```
 
-Tune in `config/nav_planner.yaml`. Each parameter has one line there.
+Tune in `config/nav_planner.yaml`. Each parameter has one line there. Changes made while it runs, from
+Foxglove or `ros2 param set`, apply at the next control step and are lost at the end, so copy the good
+ones to the file. `control_rate` and `rog_map.*` refuse a change and need a restart.
 
 ## Rules
 
@@ -38,5 +40,5 @@ Tune in `config/nav_planner.yaml`. Each parameter has one line there.
 | `grid`, `dstar_lite` | distance field, and the search |
 | `velocity_pid` | speed control in the map frame |
 | `navigator` | one control step: the rules above, without ROS |
-| `live_map` | `rog_map` with its settings |
+| `live_map` | `rog_map` with its settings, and the 2D distance field made from it |
 | `nav_planner_node` | topics, frames and timeouts |

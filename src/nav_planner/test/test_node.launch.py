@@ -12,6 +12,8 @@ import launch_testing.asserts
 from nav_msgs.msg import OccupancyGrid, Odometry
 import numpy as np
 import rclpy
+from rclpy.parameter import Parameter
+from rclpy.parameter_client import AsyncParameterClient
 from rclpy.executors import SingleThreadedExecutor
 from rclpy.qos import DurabilityPolicy, QoSProfile
 from sensor_msgs.msg import PointCloud2, PointField
@@ -244,6 +246,34 @@ class TestNode(unittest.TestCase):
         self.assert_stops(0.6)
         world.send_odometry = True
         self.assertTrue(world.moving(), 'did not go on')
+
+        # Nor does it claim to be at a goal while it cannot tell.
+        self.forget_the_last_goal()
+        world.send_odometry = False
+        self.assertTrue(world.spin(1, lambda: world.arrived is False))
+        world.send_odometry = True
+        self.assertTrue(world.spin(1, lambda: bool(world.arrived)))
+
+    def set_parameter(self, name, value):
+        client = AsyncParameterClient(self.world.node, 'nav_planner')
+        self.assertTrue(client.wait_for_services(5))
+        future = client.set_parameters([Parameter(name, value=value)])
+        self.assertTrue(self.world.spin(3, future.done))
+        return future.result().results[0]
+
+    def test_4b_parameters_apply_while_driving(self):
+        world = self.world
+        self.forget_the_last_goal()
+        world.send_goal(2.0, 4.5)
+        self.assertTrue(world.moving())
+        self.assertTrue(self.set_parameter('max_speed', 0.2).successful)
+        self.assertTrue(world.spin(1, lambda: world.speed() < 0.21))
+        for name, value in (('max_speed', -1.0), ('rog_map.lidar_height', 0.4)):
+            result = self.set_parameter(name, value)
+            self.assertFalse(result.successful)
+            self.assertTrue(result.reason)
+        self.assertTrue(self.set_parameter('max_speed', 1.5).successful)
+        self.assertTrue(world.moving())
 
     def test_5_stops_for_a_goal_in_a_wall(self):
         world = self.world

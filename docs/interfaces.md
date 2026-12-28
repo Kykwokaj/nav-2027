@@ -47,6 +47,8 @@ because the LiDAR is upside down. Never assume the robot starts facing `odom`'s 
 | `/goal_pose` | `geometry_msgs/PoseStamped` | operator or decision → `nav_planner` |
 | `/cmd_vel` | `geometry_msgs/TwistStamped` in `base_link` | `nav_planner` → `sentry_link` |
 | `/nav/arrived` | `std_msgs/Bool`, latched | `nav_planner` → decision |
+| `/initialpose` | `geometry_msgs/PoseWithCovarianceStamped`, the pose of `trilio_imu` | operator → TriLIO |
+| `/trilio/cloud_registered_throttle` | `sensor_msgs/PointCloud2` at 5 Hz | `foxglove/` → viewing |
 | `/nav/path`, `/nav/costmap` | `nav_msgs/Path`, `nav_msgs/OccupancyGrid` | `nav_planner` → viewing |
 
 `/cmd_vel`'s stamp is the time of the pose used to turn the velocity into `base_link`, not the send
@@ -56,7 +58,7 @@ rate. It does not turn `base_link`, which follows the gimbal.
 ## Losing input
 
 - `chassis_odometry` goes silent when TriLIO is lost or the gimbal yaw is stale.
-- `nav_planner` publishes zero velocity when the pose or cloud is stale.
+- `nav_planner` publishes zero velocity, and `/nav/arrived` false, when the pose or cloud is stale.
 - When only the map localizer loses track, `map → odom` stops. `nav_planner` drives on with the last
   one, so its place in the map drifts with the odometry. It still avoids what the LiDAR sees.
 - `sentry_link` sends zero velocity when `/cmd_vel` is stale, and never stops sending. Once frames

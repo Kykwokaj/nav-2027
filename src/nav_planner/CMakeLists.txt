@@ -10,6 +10,7 @@ endif()
 find_package(ament_cmake REQUIRED)
 find_package(Eigen3 REQUIRED)
 find_package(rog_map REQUIRED)
+find_package(rcl_interfaces REQUIRED)
 find_package(rclcpp REQUIRED)
 find_package(geometry_msgs REQUIRED)
 find_package(nav_msgs REQUIRED)
@@ -34,7 +35,7 @@ target_link_libraries(nav_planner_live_map PUBLIC nav_planner_core rog_map::rog_
 add_executable(nav_planner src/nav_planner_node.cpp)
 target_link_libraries(nav_planner nav_planner_core nav_planner_live_map)
 ament_target_dependencies(nav_planner
-  rclcpp geometry_msgs nav_msgs sensor_msgs std_msgs tf2 tf2_eigen tf2_geometry_msgs tf2_ros)
+  rclcpp rcl_interfaces geometry_msgs nav_msgs sensor_msgs std_msgs tf2 tf2_eigen tf2_geometry_msgs tf2_ros)
 
 install(TARGETS nav_planner DESTINATION lib/${PROJECT_NAME})
 install(DIRECTORY config DESTINATION share/${PROJECT_NAME})

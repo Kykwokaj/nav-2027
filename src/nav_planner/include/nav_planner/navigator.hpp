@@ -41,6 +41,8 @@ const char* describe(Status status);
 class Navigator {
  public:
   explicit Navigator(const Params& params);
+  /// Change the tuning while driving. Throws std::invalid_argument and changes nothing if it is not valid.
+  void setParams(const Params& params);
 
   void setMap(const GridInfo& info, const std::vector<int8_t>& occupancy);
   void setGoal(const Eigen::Vector2d& goal);

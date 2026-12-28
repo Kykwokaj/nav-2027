@@ -1,5 +1,6 @@
 #include <chrono>
 #include <cmath>
+#include <map>
 #include <memory>
 #include <optional>
 #include <stdexcept>
@@ -47,7 +48,8 @@ class NavPlannerNode : public rclcpp::Node {
  public:
   NavPlannerNode()
       : Node("nav_planner"),
-        navigator_(navigatorParams()),
+        params_(navigatorParams()),
+        navigator_(params_),
         live_map_(liveMapParams()),
         tf_buffer_(get_clock()),
         tf_listener_(tf_buffer_) {
@@ -74,6 +76,9 @@ class NavPlannerNode : public rclcpp::Node {
         "/trilio/cloud_registered", rclcpp::SensorDataQoS(),
         [this](sensor_msgs::msg::PointCloud2::ConstSharedPtr m) { onCloud(*m); });
 
+    parameters_callback_ = add_on_set_parameters_callback(
+        [this](const std::vector<rclcpp::Parameter>& changed) { return onParameters(changed); });
+
     publishArrived(false);
     control_timer_ = rclcpp::create_timer(this, get_clock(), rclcpp::Duration::from_seconds(1.0 / rate),
                                           [this, period = 1.0 / rate] {
@@ -94,6 +99,41 @@ class NavPlannerNode : public rclcpp::Node {
   double parameter(const std::string& name) {
     if (!has_parameter(name)) declare_parameter(name, rclcpp::PARAMETER_DOUBLE);
     return get_parameter(name).as_double();
+  }
+
+  /// Apply a change at the next control step, or refuse it with the reason.
+  rcl_interfaces::msg::SetParametersResult onParameters(const std::vector<rclcpp::Parameter>& changed) {
+    rcl_interfaces::msg::SetParametersResult result;
+    try {
+      Params p = params_;
+      double input_timeout = input_timeout_;
+      const std::map<std::string, double*> live = {
+          {"robot_radius", &p.robot_radius}, {"safety_margin", &p.safety_margin},
+          {"max_speed", &p.max_speed}, {"max_acceleration", &p.max_acceleration},
+          {"braking_deceleration", &p.braking_deceleration}, {"latency", &p.latency},
+          {"slow_down_distance", &p.slow_down_distance}, {"arrival_tolerance", &p.arrival_tolerance},
+          {"velocity_kp", &p.velocity.p}, {"velocity_ki", &p.velocity.i}, {"velocity_kd", &p.velocity.d},
+          {"input_timeout", &input_timeout}};
+      for (const auto& parameter : changed) {
+        const std::string& name = parameter.get_name();
+        if (const auto it = live.find(name); it != live.end()) {
+          if (!std::isfinite(parameter.as_double())) throw std::invalid_argument(name + " must be finite");
+          *it->second = parameter.as_double();
+        } else if (name == "control_rate" || name.rfind("rog_map.", 0) == 0) {
+          throw std::invalid_argument(name + " needs a restart: change it in nav_planner.yaml");
+        }
+      }
+      if (!(input_timeout > 0.0)) throw std::invalid_argument("input_timeout must be positive");
+      navigator_.setParams(p);
+      live_map_.setRobotRadius(p.robot_radius);
+      params_ = p;
+      input_timeout_ = input_timeout;
+      result.successful = true;
+    } catch (const std::invalid_argument& e) {
+      result.successful = false;
+      result.reason = e.what();
+    }
+    return result;
   }
 
   Params navigatorParams() {
@@ -228,6 +268,7 @@ class NavPlannerNode : public rclcpp::Node {
   void stop(const char* reason) {
     navigator_.stop();
     report(reason, false);
+    publishArrived(false);  // without its inputs the planner cannot tell. It says so again once they return
     publishCommand(now(), Eigen::Vector2d::Zero());
     publishPath({});
   }
@@ -291,6 +332,7 @@ class NavPlannerNode : public rclcpp::Node {
     costmap_pub_->publish(m);
   }
 
+  Params params_;
   Navigator navigator_;
   LiveMap live_map_;
   double input_timeout_ = 0.0;
@@ -306,6 +348,7 @@ class NavPlannerNode : public rclcpp::Node {
   const char* state_ = nullptr;
   std::chrono::steady_clock::time_point reported_;
 
+  OnSetParametersCallbackHandle::SharedPtr parameters_callback_;
   rclcpp::Publisher<geometry_msgs::msg::TwistStamped>::SharedPtr command_pub_;
   rclcpp::Publisher<std_msgs::msg::Bool>::SharedPtr arrived_pub_;
   rclcpp::Publisher<nav_msgs::msg::Path>::SharedPtr path_pub_;

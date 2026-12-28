@@ -7,6 +7,7 @@
 #include <map>
 #include <queue>
 #include <stdexcept>
+#include <utility>
 
 namespace nav_planner {
 namespace {
@@ -27,6 +28,14 @@ void require(bool ok, const char* message) {
   if (!ok) throw std::invalid_argument(message);
 }
 
+const Params& valid(const Params& p) {
+  require(p.robot_radius > 0.0 && p.safety_margin > 0.0, "robot_radius and safety_margin must be positive");
+  require(p.max_speed > 0.0 && p.max_acceleration > 0.0, "max_speed and max_acceleration must be positive");
+  require(p.braking_deceleration > 0.0 && p.latency >= 0.0, "braking_deceleration must be positive and latency not negative");
+  require(p.slow_down_distance > 0.0 && p.arrival_tolerance > 0.0, "slow_down_distance and arrival_tolerance must be positive");
+  return p;
+}
+
 }  // namespace
 
 const char* describe(Status status) {
@@ -43,11 +52,13 @@ const char* describe(Status status) {
 }
 
 Navigator::Navigator(const Params& p)
-    : params_(p), pid_(p.velocity, p.max_speed, p.max_acceleration) {
-  require(p.robot_radius > 0.0 && p.safety_margin > 0.0, "robot_radius and safety_margin must be positive");
-  require(p.max_speed > 0.0 && p.max_acceleration > 0.0, "max_speed and max_acceleration must be positive");
-  require(p.braking_deceleration > 0.0 && p.latency >= 0.0, "braking_deceleration must be positive and latency not negative");
-  require(p.slow_down_distance > 0.0 && p.arrival_tolerance > 0.0, "slow_down_distance and arrival_tolerance must be positive");
+    : params_(valid(p)), pid_(p.velocity, p.max_speed, p.max_acceleration) {}
+
+void Navigator::setParams(const Params& p) {
+  const Params before = std::exchange(params_, valid(p));
+  pid_.tune(p.velocity, p.max_speed, p.max_acceleration);
+  if (!map_ || (p.robot_radius == before.robot_radius && p.safety_margin == before.safety_margin)) return;
+  for (int i = 0; i < info().size(); ++i) map_->search.setCost(i, cellCost(map_->clearance[i]));
 }
 
 void Navigator::setMap(const GridInfo& info, const std::vector<int8_t>& occupancy) {

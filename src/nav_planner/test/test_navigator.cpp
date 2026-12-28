@@ -232,6 +232,44 @@ TEST(Navigator, UnreachableGoalStops) {
   EXPECT_EQ(navigator.step({-1, 3}, {0, 0}, 1).status, Status::kOffMap);
 }
 
+TEST(Navigator, ParametersChangeWhileDriving) {
+  Room room(8, 6);
+  room.box({4, 0}, {4.2, 2.5});
+  room.box({4, 3.5}, {4.2, 6});
+  Navigator navigator(params());
+  navigator.setMap(room.info, room.cells);
+  navigator.setGoal({6.5, 3});
+  Chassis chassis{{1, 3}};
+  double time = 0;
+  const auto drive = [&](double seconds) {
+    double fastest = 0;
+    for (const double end = time + seconds; time < end; time += kPeriod) {
+      const auto step = navigator.step(chassis.position, chassis.velocity, time);
+      chassis.drive(step.velocity);
+      fastest = std::max(fastest, step.velocity.norm());
+    }
+    return fastest;
+  };
+  EXPECT_GT(drive(1.0), 1.0);
+
+  Params p = params();
+  p.max_speed = 0.4;
+  navigator.setParams(p);
+  drive(0.5);
+  EXPECT_LE(drive(0.5), 0.4 + 1e-9);
+
+  p.robot_radius = 0.6;  // too wide for the gap
+  navigator.setParams(p);
+  EXPECT_EQ(navigator.step({1, 3}, {0, 0}, time += kPeriod).status, Status::kUnreachable);
+  p.robot_radius = 0.35;
+  navigator.setParams(p);
+  EXPECT_EQ(navigator.step({1, 3}, {0, 0}, time += kPeriod).status, Status::kDriving);
+
+  p.max_speed = -1;  // refused, so 0.4 stays
+  EXPECT_THROW(navigator.setParams(p), std::invalid_argument);
+  EXPECT_LE(drive(1.0), 0.4 + 1e-9);
+}
+
 // The goal is 0.05 m too close to a wall. The robot stops where it may, within the tolerance.
 TEST(Navigator, GoalJustInsideInflation) {
   const Room room(6, 6);

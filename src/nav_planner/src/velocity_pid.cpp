@@ -23,6 +23,12 @@ Eigen::Vector2d limited(const Eigen::Vector2d& v, double length) {
 VelocityPid::VelocityPid(Gains gains, double max_speed, double max_acceleration)
     : gains_(gains), max_speed_(max_speed), max_acceleration_(max_acceleration) {}
 
+void VelocityPid::tune(Gains gains, double max_speed, double max_acceleration) {
+  gains_ = gains;
+  max_speed_ = max_speed;
+  max_acceleration_ = max_acceleration;
+}
+
 void VelocityPid::reset() {
   running_ = false;
   output_.setZero();
