@@ -1,6 +1,7 @@
 # Localization
 
-TriLIO (`trident-rm/trilio`, `main` at `e0bf40d8`) runs unmodified on one upside-down MID360.
+TriLIO (`trident-rm/trilio`, `main` at `e0bf40d8`) runs on one upside-down MID360, with the one-line
+`trilio.patch` that `install.sh` applies.
 Run every command from the repo root inside `pixi shell`.
 
 ## Install

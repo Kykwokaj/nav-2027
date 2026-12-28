@@ -42,11 +42,18 @@ For TriLIO at `e0bf40d`, the version `install.sh` pins. "Docs" are files in TriL
 
 ## Not tested yet
 
-11. The live Livox driver. The results so far are replays. Watch `points_late`.
-12. Our sensor at 40 Hz, the rate `robot.launch.py` sets. The recording we replayed was at 10 Hz.
-13. A real recording that drives and spins, with a known return point to measure drift.
+11. The live Livox driver at 40 Hz while driving. It ran on the sentry's PC with the robot still: 1% of
+    windows uncorrected, none dropped, no late points.
+12. A real recording that drives and spins, with a known return point to measure drift.
+
+## Patched here
+
+- **Rays without an echo made it Lost.** The live MID360 sends a zero point for each, 40% of the points
+  on the robot indoors. TriLIO counts them as lost data (`pipeline.rs`, `points_invalid`), so its health
+  went to `Lost` and the robot could not drive. `trilio.patch` stops counting them. TriLIO's `main` at
+  `63d8ba2` still has it: fix it there, then drop the patch.
 
 ## Housekeeping
 
-14. TriLIO has no licence file. Add one before anybody outside the team gets this stack.
-15. A second Ctrl-C skips the last map save. It loses up to 30 s of mapping.
+13. TriLIO has no licence file. Add one before anybody outside the team gets this stack.
+14. A second Ctrl-C skips the last map save. It loses up to 30 s of mapping.

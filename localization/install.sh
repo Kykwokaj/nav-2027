@@ -18,6 +18,10 @@ if [[ "$(git -C "$dir" rev-parse -q --verify HEAD || true)" != "$commit" ]]; the
   git -C "$dir" fetch -q --depth 1 "$url" "$commit"
   git -C "$dir" checkout -q --detach "$commit"
 fi
+# The live MID360 sends a zero point for each ray without an echo. TriLIO counts them as lost data, and
+# its health then stays Lost. TRILIO_ISSUES.md has the details.
+git -C "$dir" checkout -q "$commit" -- crates
+git -C "$dir" apply "$dir/../trilio.patch"
 
 # ros.sh writes its Cargo patch file here. TriLIO's own pixi would create it.
 mkdir -p "$dir/.pixi"

@@ -1,0 +1,12 @@
+diff --git a/crates/trilio-core/src/pipeline.rs b/crates/trilio-core/src/pipeline.rs
+index f88df70..1d089f5 100644
+--- a/crates/trilio-core/src/pipeline.rs
++++ b/crates/trilio-core/src/pipeline.rs
+@@ -1510,7 +1510,6 @@ impl<M: ProcessModel> Pipeline<M> {
+             + ingest.imu_late
+             + ingest.points_late
+             + ingest.imu_nonfinite
+-            + ingest.points_invalid
+             + self.external_drops;
+         let nav = w.nav;
+         let selected = self.scratch.points.len().max(1) as f64;
