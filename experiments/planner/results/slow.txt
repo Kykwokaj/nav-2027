@@ -1,0 +1,25 @@
+arm                   plant  speed scenes     reached  time/goal  least clear  drove into  stops  dcmd p50/p95 mm/s  jerk  solve p50/p99/max ms  fallbacks
+original              sim      0.5 tours        8/9       21.29      0.049          0        0       250/250        82.8      0.00/0.00/0.00         0
+tuned                 sim      0.5 tours        9/9       18.04      0.086          0        0        50/143        39.1      0.00/0.00/0.00         0
+tuned look=0.6 kp=0.3 sim      0.5 tours        9/9       17.72      0.028          0        0        13/45         13.6      0.00/0.00/0.00         0
+profile               sim      0.5 tours        9/9       16.36      0.016          0        0         7/36         10.5      0.03/0.09/0.20         0
+mpc                   sim      0.5 tours        9/9       17.08      0.086          0        0         8/37          7.6      0.10/0.24/0.26         0
+minco                 sim      0.5 tours        9/9       16.17      0.049          0        0         8/34          8.2      0.00/0.44/0.50         0
+original              fitted   0.5 tours        9/9       19.70      0.049          0        0       168/250         6.8      0.00/0.00/0.00         0
+tuned                 fitted   0.5 tours        9/9       18.94      0.049          0        0        23/85          2.1      0.00/0.00/0.00         0
+tuned look=0.6 kp=0.3 fitted   0.5 tours        9/9       18.59      0.016          0        0         8/34          1.3      0.00/0.00/0.00         0
+profile               fitted   0.5 tours        9/9       16.68      0.049          0        0         7/36          1.5      0.03/0.08/0.17         0
+mpc                   fitted   0.5 tours        9/9       18.51      0.086          0        0         8/34          1.3      0.10/0.24/0.27         0
+minco                 fitted   0.5 tours        9/9       17.75      0.072          0        0         9/37          1.4      0.00/0.43/0.55         0
+original              sim      0.5 recorded     4/4       12.80     -0.337          4        1       250/250        81.3      0.00/0.00/0.00         0
+tuned                 sim      0.5 recorded     4/4        9.69     -0.026          0        0        59/191        42.6      0.00/0.00/0.00         0
+tuned look=0.6 kp=0.3 sim      0.5 recorded     4/4        9.34     -0.026          0        0        15/58         16.4      0.00/0.00/0.00         0
+profile               sim      0.5 recorded     4/4        8.04     -0.026          0        0         9/64         14.4      0.01/0.03/0.04         1
+mpc                   sim      0.5 recorded     4/4        8.97     -0.026          3        0        13/99         12.1      0.10/0.11/0.11         0
+minco                 sim      0.5 recorded     4/4        8.06     -0.026          0        0         8/43          8.1      0.00/0.44/0.46         9
+original              fitted   0.5 recorded     4/4       11.21     -0.126          6        0       216/250         7.9      0.00/0.00/0.00         0
+tuned                 fitted   0.5 recorded     4/4       10.07     -0.026          1        0        28/148         3.2      0.00/0.00/0.00         0
+tuned look=0.6 kp=0.3 fitted   0.5 recorded     4/4        9.54     -0.026          2        0        10/47          2.0      0.00/0.00/0.00         0
+profile               fitted   0.5 recorded     4/4        8.22     -0.026          0        0         8/79          2.4      0.01/0.07/0.08         2
+mpc                   fitted   0.5 recorded     4/4        9.84     -0.117          5        0        14/94          2.4      0.10/0.23/0.29         0
+minco                 fitted   0.5 recorded     4/4        8.92     -0.117          6        0         9/54          2.0      0.00/0.47/0.48        19

@@ -1,0 +1,17 @@
+arm                               plant  speed scenes     reached  time/goal  least clear  drove into  stops  dcmd p50/p95 mm/s  jerk  solve p50/p99/max ms  fallbacks
+tuned look=0.6 kp=0.3             sim      1.5 crossing    18/18      13.76     -0.598         29        5        43/195        27.5      0.00/0.00/0.00         0
+tuned look=0.6 kp=0.3 predict=0.5 sim      1.5 crossing    18/18      16.48      0.020          0        0        69/194        28.8      0.00/0.00/0.00         0
+tuned look=0.6 kp=0.3 predict=1.0 sim      1.5 crossing    18/18      17.12      0.025          0       17        69/234        32.3      0.00/0.00/0.00         0
+tuned look=0.6 kp=0.3 predict=1.5 sim      1.5 crossing    18/18      17.74      0.025          0       20        76/250        33.9      0.00/0.00/0.00         0
+mpc                               sim      1.5 crossing    18/18      16.40     -0.540         44        6        34/196        13.4      0.10/0.11/0.15         0
+mpc predict=1.0                   sim      1.5 crossing    18/18      18.56      0.221          0       11        42/220        16.0      0.10/0.13/0.26         0
+minco                             sim      1.5 crossing    18/18      13.70     -0.568         39       22        16/121        12.6      0.00/1.26/1.47       460
+minco predict=1.0                 sim      1.5 crossing    18/18      18.32     -0.587          0       29        31/133        15.2      0.00/1.22/1.56       537
+tuned look=0.6 kp=0.3             fitted   1.5 crossing    18/18      17.19     -0.502         50        5        52/201         5.9      0.00/0.00/0.00         0
+tuned look=0.6 kp=0.3 predict=0.5 fitted   1.5 crossing    18/18      17.54     -0.575          8        4        59/214         5.9      0.00/0.00/0.00         0
+tuned look=0.6 kp=0.3 predict=1.0 fitted   1.5 crossing    18/18      18.84      0.075          0        5        74/250         6.5      0.00/0.00/0.00         0
+tuned look=0.6 kp=0.3 predict=1.5 fitted   1.5 crossing    18/18      20.65     -0.025          1        1        86/250         6.8      0.00/0.00/0.00         0
+mpc                               fitted   1.5 crossing    18/18      16.95     -0.488         46        0        34/203         5.4      0.10/0.11/0.20         0
+mpc predict=1.0                   fitted   1.5 crossing    18/18      19.18     -0.075          1        2        53/228         5.8      0.10/0.12/0.26         0
+minco                             fitted   1.5 crossing    18/18      14.91     -0.597         42        6        14/216         4.4      0.00/1.31/1.55       583
+minco predict=1.0                 fitted   1.5 crossing    18/18      19.53     -0.596          5       46        21/238         5.2      0.00/1.27/1.54      1494
