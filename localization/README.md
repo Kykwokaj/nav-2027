@@ -55,7 +55,7 @@ above that floor is an obstacle, so ramps and platforms are too. Clean the PGM i
 
 3. Wait for `Tracking` in `/trilio/localization/status`. `map → odom` appears then, not before.
 
-If the robot starts from the other end of the arena, change `start_zone`. A wrong box can prevent
+Keep the box small, about 2 x 2 m. If the robot starts from the other end of the arena, change `start_zone`. A wrong box can prevent
 localization. `/trilio/localization/pose` gives the IMU's pose in the map once it is tracking.
 
 ## Upside-down mounting
@@ -95,9 +95,9 @@ use the height difference.
   `mapping.toml`. The sensor is still for about 260 s, moves about 8 m, then stops. Tracking held and
   the grid's walls are straight. There was no ground truth.
 
-- **On the robot,** 2026-12-28: mapping an 8 m corridor, then localizing in that map after a restart 4 m from
-  its origin, with a `start_zone` of 5 x 9 m. The position matched the one before the restart to a few
-  centimetres. It took more than 20 s to localize.
+- **On the robot,** 2026-12-28: mapping an 8 m corridor, then localizing in that map. With a `start_zone` of
+  5 x 9 m it took 12 to 60 s, or never succeeded: a corridor fits almost as well turned round, and TriLIO
+  rejects that as `Ambiguous`. With 2 x 2 m around the start, recordings of two failed starts localized in 4 s.
 
 Not tested: fast spin on real data, and driving in match mode.
 
