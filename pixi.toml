@@ -30,6 +30,10 @@ ros-jazzy-nav2-map-server = "*"
 ros-jazzy-foxglove-bridge = "*"
 # livox_ros_driver2/msg/CustomMsg, which TriLIO subscribes to.
 ros-jazzy-livox-ros-driver2 = "*"
+# TriLIO's ROS node builds against these. rclrs links the example and test interfaces.
+ros-jazzy-example-interfaces = "*"
+ros-jazzy-test-msgs = "*"
+rust = "1.99.*"
 
 [target.linux-64.dependencies]
 elfutils = "*"

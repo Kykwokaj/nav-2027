@@ -1,0 +1,50 @@
+# Localize in a recorded map. Unlisted settings keep TriLIO's defaults.
+# Paths are relative to this file.
+
+[input]
+imu_topic = "/livox/imu"
+points_topic = "/livox/lidar"
+accel_scale = 9.80665 # the Livox driver publishes g
+
+[frames]
+odom = "odom"
+map = "map"
+body = "trilio_imu"
+
+[output]
+odom_topic = "/trilio/odometry"
+
+[output.cloud]
+registered_topic = "/trilio/cloud_registered"
+body_topic = "" # nothing reads the body-frame cloud
+
+[map]
+prior = "maps/arena.tlmap"
+
+[localization]
+relocalize = true
+# Where the MID360's IMU is when TriLIO starts, in the map frame. The arena is symmetric, so this
+# box is what tells the two ends apart. yaw_deg is the heading of the IMU's X axis.
+start_zone = { x = [-1.5, 1.5], y = [-1.5, 1.5], yaw_deg = [-180.0, 180.0] }
+# IMU height in the map frame. Zero is the IMU's height when the map was recorded.
+height_m = 0.0
+
+# LiDAR origin in the MID360's IMU frame, as in FAST-LIO's mid360.yaml. TriLIO's default is zero.
+# It does not depend on how the MID360 is mounted.
+[tuning.pipeline.lidar]
+extrinsic_translation = [-0.011, -0.02329, 0.04412]
+
+# To drive TriLIO with the gimbal board's IMU, read "Using the gimbal board's IMU" in README.md,
+# delete the [input] table and [tuning.pipeline.lidar], and use this instead, in both files:
+#
+# [input]
+# primary_imu = 0
+# [[input.imus]]
+# topic = "/gimbal/imu"
+# accel_scale = 1.0 # m/s²
+# [[input.lidars]]
+# topic = "/livox/lidar"
+# extrinsic = { translation = [0.0, 0.0, 0.0], rotation_xyzw = [0.0, 0.0, 0.0, 1.0] } # LiDAR to IMU, calibrate
+# clock = { offset_ns = 0, reference_ns = 0, skew_ppb = 0 } # LiDAR time to IMU time, measure
+# [tuning.pipeline.saturation]
+# accel_limit_m_s2 = 57.9 # just under the ±6 g range the gimbal board sets

@@ -28,7 +28,9 @@ map → odom → base_link      chassis centre at ground height, X along the gim
 | `odom → trilio_imu` | TriLIO |
 | `odom → base_link` | `sentry_link`'s `chassis_odometry` |
 
-X forward, Y left, Z up, in metres and radians. `odom` is gravity-aligned.
+X forward, Y left, Z up, in metres and radians. `odom` is gravity-aligned. Its origin is the
+MID360's IMU at start, so the ground is below zero. Its X axis points in an arbitrary direction,
+because the LiDAR is upside down. Never assume the robot starts facing `odom`'s X.
 
 ## Topics
 

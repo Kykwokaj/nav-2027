@@ -1,0 +1,26 @@
+# Record a map. Unlisted settings keep TriLIO's defaults.
+# Paths are relative to this file.
+
+[input]
+imu_topic = "/livox/imu"
+points_topic = "/livox/lidar"
+accel_scale = 9.80665 # the Livox driver publishes g
+
+[frames]
+odom = "odom"
+body = "trilio_imu"
+
+[output]
+odom_topic = "/trilio/odometry"
+
+[output.cloud]
+registered_topic = "/trilio/cloud_registered"
+body_topic = "" # nothing reads the body-frame cloud
+
+[map]
+save = "maps/session.tlmap" # overwritten every 30 s and at exit
+
+# LiDAR origin in the MID360's IMU frame, as in FAST-LIO's mid360.yaml. TriLIO's default is zero.
+# It does not depend on how the MID360 is mounted.
+[tuning.pipeline.lidar]
+extrinsic_translation = [-0.011, -0.02329, 0.04412]
