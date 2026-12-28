@@ -1,0 +1,29 @@
+foxglove_bridge:
+  ros__parameters:
+    address: 0.0.0.0            # the port is in bridge.launch.py
+
+    # What a client may see. /trilio/cloud_registered is 40 Hz, so only its 5 Hz copy is here.
+    topic_whitelist:
+      - ^/map$
+      - ^/tf(_static)?$
+      - ^/trilio/cloud_registered_throttle$
+      - ^/trilio/localization/(status|pose)$
+      - ^/chassis/(odometry|link_status)$
+      - ^/nav/(path|costmap|arrived)$
+      - ^/goal_pose$
+      - ^/cmd_vel$
+      - ^/rosout$
+
+    # What a client may publish. A goal or a pose can move the robot. Never add /cmd_vel: it bypasses the
+    # planner, which is what stops for obstacles and stale input.
+    # Nothing reads /clicked_point. Foxglove offers it on every connection and shows an error if refused.
+    client_topic_whitelist: [^/goal_pose$, ^/initialpose$, ^/clicked_point$]
+
+    # No services: every node has a set_parameters service, which would bypass param_whitelist.
+    capabilities: [clientPublish, parameters, parametersSubscribe]
+    param_whitelist: ['^/nav_planner\.(?!qos_overrides|use_sim_time|start_type).*']
+
+    # Messages queued for each client, of any size. When it is full the oldest is dropped, latched
+    # ones too. send_buffer_limit does nothing in foxglove_bridge 3.6.0.
+    message_backlog_size: 256
+    sysinfo: false
