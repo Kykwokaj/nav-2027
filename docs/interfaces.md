@@ -8,8 +8,8 @@ Packages meet only at the topics and frames below. Change this file first, then 
 - The gimbal board's IMU (BMI088, on the pitch stage) arrives over the chassis board's USB.
 - The board protocol is fleet-2027 `feat/sentry-tuning` at `ccfc501b`,
   `robots/sentry/chassis-board/src/{nav,vision_transport}.rs`.
-
-**Assumed, not confirmed:** the LiDAR turns with the gimbal's yaw and does not pitch.
+- The LiDAR turns with the gimbal's yaw. Whether it also pitches is not confirmed; these packages
+  assume it does not.
 
 TriLIO runs on the MID360's own IMU. It is rigid with the LiDAR and shares its clock. The gimbal
 board's IMU pitches with the barrel, so it can only drive TriLIO if the LiDAR is on the pitch stage
