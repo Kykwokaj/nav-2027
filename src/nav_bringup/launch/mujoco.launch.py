@@ -53,7 +53,7 @@ def start(context):
         Node(package='sentry_link', executable='chassis_odometry', output='screen',
              parameters=[str(Path(get_package_share_directory('sentry_link')) / 'config/sentry_link.yaml')]),
         map_server(world.resolve() if known else share / 'maps/empty.yaml'),
-        nav_planner(),
+        *([nav_planner()] if value('planner') == 'true' else []),
     ]
 
 
@@ -63,6 +63,8 @@ def generate_launch_description():
                               description='a name in worlds/ or maps/, or a path to an MJCF .xml or a map .yaml'),
         DeclareLaunchArgument('known_map', default_value='true', choices=['true', 'false'],
                               description='give the planner the map of a .yaml world'),
+        DeclareLaunchArgument('planner', default_value='true', choices=['true', 'false'],
+                              description='false leaves /cmd_vel to step_test'),
         DeclareLaunchArgument('start', default_value='-9 0 0', description='x y yaw in the world, m and rad'),
         DeclareLaunchArgument('gimbal_rate', default_value='0.0', description="the gimbal's turning rate in the world, rad/s"),
         DeclareLaunchArgument('spin_rate', default_value='0.0', description="the chassis' turning rate, rad/s"),

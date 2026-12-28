@@ -82,7 +82,7 @@ def start(context):
         include('sentry_link', 'sentry_link.launch.py', allow_motion_output=value('motion')),
         map_server(yaml_path),
         *frame,
-        nav_planner(),
+        *([nav_planner()] if value('planner') == 'true' else []),
         # A new file every minute, so a power cut costs little.
         ExecuteProcess(cmd=['ros2', 'bag', 'record', '--storage', 'mcap', '--storage-preset-profile', 'zstd_fast',
                             '--max-bag-duration', '60', '--output', str(bag), '--topics', *RECORDED],
@@ -98,6 +98,8 @@ def generate_launch_description():
                               description='obstacle map for match mode. TriLIO\'s own map is named in match.toml'),
         DeclareLaunchArgument('motion', default_value='false', choices=['true', 'false'],
                               description='send velocities to the chassis'),
+        DeclareLaunchArgument('planner', default_value='true', choices=['true', 'false'],
+                              description='false leaves /cmd_vel to step_test'),
         DeclareLaunchArgument('lidar_ip', default_value='192.168.1.107'),
         DeclareLaunchArgument('host_ip', default_value='192.168.1.50', description="this PC's address"),
         DeclareLaunchArgument('localization_dir', default_value=str(ROOT / 'localization')),

@@ -9,9 +9,11 @@ nav_planner:
     max_acceleration: 5.0       # m/s^2, how fast the command may change
     braking_deceleration: 2.0   # m/s^2 the chassis reaches for certain when it brakes. Measure it, and err low
     latency: 0.2                # s from an obstacle appearing to the wheels braking
+    lookahead: 0.6              # m along the path to the point that the robot steers for. Longer is smoother, but
+                                # cuts corners more
     slow_down_distance: 1.0     # m from the goal where the robot starts to slow down, to a fifth of max_speed
     arrival_tolerance: 0.1      # m from the goal that counts as arrived
-    velocity_kp: 0.8            # m/s of command per m/s of speed error
+    velocity_kp: 0.3            # m/s of command per m/s of speed error
     velocity_ki: 0.5            # the same, per second that the error lasts
     velocity_kd: 0.0            # the same, per m/s^2 of change in the error. Above 0 the command jumps at every step
 

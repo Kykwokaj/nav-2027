@@ -17,8 +17,6 @@ constexpr float kForbidden = std::numeric_limits<float>::infinity();
 constexpr double kNearCost = 10.0;
 // Ignore a smaller change in cost, so sensor noise does not restart the search.
 constexpr double kCostDeadband = 1.0;
-// The robot steers for a point this far along the path. Last season used five 0.05 m cells.
-constexpr double kLookahead = 0.3;  // m
 // Speed on arrival as a part of max_speed.
 constexpr double kArrivalSpeed = 0.2;
 // A goal too close to an obstacle moves to the nearest allowed place, by up to this.
@@ -34,6 +32,7 @@ const Params& valid(const Params& p) {
   require(p.robot_radius > 0.0 && p.safety_margin > 0.0, "robot_radius and safety_margin must be positive");
   require(p.max_speed > 0.0 && p.max_acceleration > 0.0, "max_speed and max_acceleration must be positive");
   require(p.braking_deceleration > 0.0 && p.latency >= 0.0, "braking_deceleration must be positive and latency not negative");
+  require(p.lookahead > 0.0, "lookahead must be positive");
   require(p.slow_down_distance > 0.0 && p.arrival_tolerance > 0.0, "slow_down_distance and arrival_tolerance must be positive");
   return p;
 }
@@ -269,7 +268,7 @@ Navigator::Step Navigator::step(const Eigen::Vector2d& position, const Eigen::Ve
   double along = (ahead - position).norm();
   for (size_t i = 2; i < result.path.size(); ++i) {
     along += (result.path[i] - result.path[i - 1]).norm();
-    if (along > kLookahead) break;
+    if (along > params_.lookahead) break;
     const Eigen::Vector2d line = result.path[i] - position;
     const double length = line.norm();
     if (length < 1e-6 || freeDistance(position, line / length, length, required) < length) break;

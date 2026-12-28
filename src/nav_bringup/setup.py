@@ -25,6 +25,7 @@ setup(
         f'mujoco_sim = {name}.mujoco_sim:main',
         f'goal_tour = {name}.goal_tour:main',
         f'preflight = {name}.preflight:main',
+        f'step_test = {name}.step_test:main',
         f'wait_for_lidar = {name}.wait_for_lidar:main',
     ]},
 )

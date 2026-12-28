@@ -18,6 +18,7 @@ struct Params {
   double max_acceleration = 5.0;
   double braking_deceleration = 2.0;
   double latency = 0.2;
+  double lookahead = 0.6;
   double slow_down_distance = 1.0;
   double arrival_tolerance = 0.1;
   VelocityPid::Gains velocity;

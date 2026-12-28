@@ -111,7 +111,7 @@ class NavPlannerNode : public rclcpp::Node {
           {"robot_radius", &p.robot_radius}, {"safety_margin", &p.safety_margin},
           {"max_speed", &p.max_speed}, {"max_acceleration", &p.max_acceleration},
           {"braking_deceleration", &p.braking_deceleration}, {"latency", &p.latency},
-          {"slow_down_distance", &p.slow_down_distance}, {"arrival_tolerance", &p.arrival_tolerance},
+          {"lookahead", &p.lookahead}, {"slow_down_distance", &p.slow_down_distance}, {"arrival_tolerance", &p.arrival_tolerance},
           {"velocity_kp", &p.velocity.p}, {"velocity_ki", &p.velocity.i}, {"velocity_kd", &p.velocity.d},
           {"input_timeout", &input_timeout}};
       for (const auto& parameter : changed) {
@@ -144,6 +144,7 @@ class NavPlannerNode : public rclcpp::Node {
     p.max_acceleration = parameter("max_acceleration");
     p.braking_deceleration = parameter("braking_deceleration");
     p.latency = parameter("latency");
+    p.lookahead = parameter("lookahead");
     p.slow_down_distance = parameter("slow_down_distance");
     p.arrival_tolerance = parameter("arrival_tolerance");
     p.velocity = {parameter("velocity_kp"), parameter("velocity_ki"), parameter("velocity_kd")};

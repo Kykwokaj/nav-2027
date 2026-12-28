@@ -106,6 +106,15 @@ it starts this launch file, with Foxglove.
 - `preflight` only listens. It prints pass or fail lines and exits non-zero on a failure. Use
   `--mapping` when there is no prior map. `Scan on the map` fails when the walls that the LiDAR sees are not
   where the map has them. In a long corridor a wrong place can pass, so look at Foxglove too.
+- `step_test` measures how the chassis starts and brakes, for `latency` and `braking_deceleration` in
+  `nav_planner.yaml`. **It drives without looking:** out and back at 0.5, 1.0 and 1.5 m/s, and it asks
+  before each speed. Keep 3.5 m ahead of the barrel free, and a hand on the remote.
+
+  ```sh
+  ./robot.sh mode:=mapping motion:=true planner:=false
+  ./robot.sh run nav_bringup step_test                # then again with --sideways: to the barrel's left
+  ```
+
 - Every run is recorded to `~/nav_bags` as MCAP. Change it with `record_dir:=`.
 - The LiDAR is `192.168.1.107` and the PC's port `192.168.1.50`. Change them with `lidar_ip:=` and
   `host_ip:=`. The ports are in `config/mid360.json`.
