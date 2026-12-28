@@ -21,28 +21,32 @@ For TriLIO at `e0bf40d`, the version `install.sh` pins. "Docs" are files in TriL
 5. **The start zone is fixed at launch.** The arena is symmetric, so the zone is what tells its ends
    apart. It cannot be changed for a restart elsewhere on the field.
 
+6. **A pose click in Foxglove or RViz2 is upside down.** TriLIO takes `/initialpose` as the pose of its
+   IMU, which is mounted upside down, and a click is upright: 180° off in roll. Read from the code, not
+   run. Needed: take the click as `base_link`'s pose. Until then use `start_zone`.
+
 ## Accuracy
 
-6. **Fast spin clips the accelerometer.** The recorded MID360 clips at 4 g, and at 25 rad/s in
+7. **Fast spin clips the accelerometer.** The recorded MID360 clips at 4 g, and at 25 rad/s in
    simulation the prediction error rises from 7 to 42 mm per 25 ms. The `output` model cuts that to
    6 mm, but it needs vibration data from our robot and ran away with its default setting
    (`m4_fast_spin.md`).
-7. **Few points survive selection in small spaces.** With the 0.25 m selection voxel, now the
+8. **Few points survive selection in small spaces.** With the 0.25 m selection voxel, now the
    default, 46 of 2,998 windows on a spinning sentry still had no correction (`m4_fast_spin.md`).
    Count them on our robot.
-8. **The map can start slightly tilted or turned.** On a 273 m drive the path's shape was right to
+9. **The map can start slightly tilted or turned.** On a 273 m drive the path's shape was right to
    1 cm, but it was 17 cm off when lined up only at the start. The cause is not settled. The
    accelerometer's bias, about 9 mg, is one candidate (`init_tilt.md`, `eval_check.md`).
-9. **Other robots and people.** Handling of moving objects was tested with one simulated robot, not a
+10. **Other robots and people.** Handling of moving objects was tested with one simulated robot, not a
    crowded arena (`m4c_map_maintenance.md`).
 
 ## Not tested yet
 
-10. The live Livox driver. The results so far are replays. Watch `points_late`.
-11. Our sensor at 40 Hz, the rate `robot.launch.py` sets. The recording we replayed was at 10 Hz.
-12. A real recording that drives and spins, with a known return point to measure drift.
+11. The live Livox driver. The results so far are replays. Watch `points_late`.
+12. Our sensor at 40 Hz, the rate `robot.launch.py` sets. The recording we replayed was at 10 Hz.
+13. A real recording that drives and spins, with a known return point to measure drift.
 
 ## Housekeeping
 
-13. TriLIO has no licence file. Add one before anybody outside the team gets this stack.
-14. A second Ctrl-C skips the last map save. It loses up to 30 s of mapping.
+14. TriLIO has no licence file. Add one before anybody outside the team gets this stack.
+15. A second Ctrl-C skips the last map save. It loses up to 30 s of mapping.
