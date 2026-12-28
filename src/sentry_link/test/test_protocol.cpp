@@ -63,24 +63,10 @@ TEST(LinkProtocol, SyncAndGimbalMatchVisionsGoldenBytes)
   EXPECT_FLOAT_EQ(gimbal.yaw_rate_radps, 3.0F);
 }
 
-TEST(LinkProtocol, ImuAndChassisOdometryReadTheirFieldsInOrder)
+TEST(LinkProtocol, ChassisOdometryReadsItsFieldsInOrder)
 {
-  Bytes bytes{0x10, 9, 0, 0, 0, 0, 0, 0, 0};
-  // 1, 2, 4, 8 ... as little-endian floats: each doubling adds 0x80 to the exponent's low byte.
-  for (int i = 0; i < 10; ++i) {
-    const uint32_t bits = 0x3f800000U + static_cast<uint32_t>(i) * 0x00800000U;
-    for (int shift = 0; shift < 32; shift += 8) bytes.push_back(static_cast<uint8_t>(bits >> shift));
-  }
-  const auto imu = decoded<Imu>(bytes);
-  EXPECT_EQ(imu.sample_time_us, 9U);
-  EXPECT_FLOAT_EQ(imu.quaternion_wxyz[0], 1.0F);
-  EXPECT_FLOAT_EQ(imu.quaternion_wxyz[3], 8.0F);
-  EXPECT_FLOAT_EQ(imu.gyro_radps[0], 16.0F);
-  EXPECT_FLOAT_EQ(imu.accel_mps2[0], 128.0F);
-  EXPECT_FLOAT_EQ(imu.accel_mps2[2], 512.0F);
-
   // odometry_packet(5000, 1.0, -0.5, 0.25, true)
-  bytes = {0x21, 0x88, 0x13, 0, 0, 0, 0, 0, 0, 0, 0, 0x80, 0x3f, 0, 0, 0, 0xbf, 0, 0, 0x80, 0x3e, 1};
+  Bytes bytes{0x21, 0x88, 0x13, 0, 0, 0, 0, 0, 0, 0, 0, 0x80, 0x3f, 0, 0, 0, 0xbf, 0, 0, 0x80, 0x3e, 1};
   auto odometry = decoded<ChassisOdometry>(bytes);
   EXPECT_EQ(odometry.sample_time_us, 5000U);
   EXPECT_FLOAT_EQ(odometry.vx_mps, 1.0F);

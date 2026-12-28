@@ -6,7 +6,7 @@ Sentry navigation for RoboMaster 2027. It starts from last season's
 
 | Path | Holds |
 |---|---|
-| `src/sentry_link` | USB link to the chassis board, and odometry at the chassis centre |
+| `src/sentry_link` | USB link to the gimbal board, and odometry at the chassis centre |
 | `src/rog_map` | Local obstacle map |
 | `src/nav_planner` | D*-Lite planner and velocity PID |
 | `src/nav_bringup` | Launch files, robot configuration and a simulated robot |

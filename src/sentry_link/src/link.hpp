@@ -1,5 +1,5 @@
 #pragma once
-// Packet transports to the chassis board. One transfer is one message.
+// Packet transports to the gimbal board. One transfer is one message.
 
 #include <chrono>
 #include <cstddef>

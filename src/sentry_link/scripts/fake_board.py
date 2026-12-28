@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""A stand-in for the sentry's chassis board, over UDP on this machine.
+"""A stand-in for the sentry's gimbal board, over UDP on this machine.
 
-It sends and accepts the packets that fleet-2027's robots/sentry/chassis-board exchanges over USB,
+It sends and accepts the packets that fleet-2027's robots/sentry/gimbal-board exchanges on USB interface 1,
 and drives an ideal chassis with them: velocity and turn rate follow the command at once, within the
 board's limits. The remote is always in the navigation mode. Start sentry_link with
 `fake_board_port` set to the same port.
@@ -134,15 +134,11 @@ class FakeBoard:
 
     def _send_telemetry(self, now_us, tick):
         yaw = self.gimbal_yaw(now_us)
-        self.send(struct.pack("<BQ10f", 0x10, now_us, math.cos(yaw / 2), 0, 0, math.sin(yaw / 2),
-                              0, 0, self.gimbal_rate, 0, 0, 9.81))
-        self.send(struct.pack("<BQ6fB", 0x11, now_us, math.remainder(yaw - self.chassis_yaw, math.tau), 0,
-                              self.gimbal_rate - self.wz, 0, 0, 0, 0))
-        if tick % 10 == 0:
-            self.send(struct.pack("<BHBB", 0x12, 0, 0, 0))  # Robot, which navigation ignores
         if tick % 50 == 0:
             self._send_ack(now_us)
         if tick % 5 == 0:
+            self.send(struct.pack("<BQ6fB", 0x11, now_us, math.remainder(yaw - self.chassis_yaw, math.tau), 0,
+                                  self.gimbal_rate - self.wz, 0, 0, 0, 0))
             self.send(struct.pack("<BQfffB", 0x21, now_us, *rotate(-self.chassis_yaw, *self.velocity), self.wz, 1))
 
 

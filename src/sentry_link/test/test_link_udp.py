@@ -33,15 +33,6 @@ class TestLinkUdp(unittest.TestCase):
         c = self.client
         self.assertTrue(c.ready(), "clock sync never became fresh")
 
-        board.send(struct.pack("<BQ10f", 0x10, board_now_us() - 2000, 0.5, -0.5, 0.25, 0.75, 1, 2, 3, 4, 5, 6))
-        self.assertTrue(c.spin_until(lambda: c.imus), "no Imu")
-        imu = c.imus[-1]
-        q, w, a = imu.orientation, imu.angular_velocity, imu.linear_acceleration
-        self.assertEqual((q.w, q.x, q.y, q.z), (0.5, -0.5, 0.25, 0.75))
-        self.assertEqual((w.x, w.y, w.z, a.x, a.y, a.z), (1, 2, 3, 4, 5, 6))
-        self.assertGreater(c.age_s(imu.header.stamp), 0.0015)
-        self.assertLess(c.age_s(imu.header.stamp), 0.5)
-
         board.send(struct.pack("<BQ6fB", 0x11, board_now_us() - 2000, 0.75, -0.1, 1.5, 0, 0, 0, 1))
         self.assertTrue(c.spin_until(lambda: c.joints), "no JointState")
         joint = c.joints[-1]

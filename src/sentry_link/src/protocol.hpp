@@ -1,9 +1,9 @@
 #pragma once
-// The chassis board's USB messages that navigation uses.
+// The gimbal board's messages on its navigation USB interface.
 //
 // One USB packet is one message: a kind byte, then fixed little-endian fields, with no length or
 // checksum because USB delimits and checks each packet. Bit 7 of the kind marks PC to board.
-// The layouts are fleet-2027's `shared/vision-link` and `robots/sentry/chassis-board/src/nav.rs`,
+// The layouts are fleet-2027's `shared/vision-link` and `robots/sentry/gimbal-board/src/nav.rs`,
 // and must match them byte for byte. Times are the board's clock, in microseconds since boot.
 
 #include <cstddef>
@@ -44,18 +44,7 @@ struct SyncResponse
   uint64_t sent_time_us{};      // T3
 };
 
-// Board to PC at 1 kHz, from the BMI088 on the pitch stage. The axes are barrel forward, left, up.
-struct Imu
-{
-  static constexpr uint8_t kKind = 0x10;
-  static constexpr std::size_t kWireBytes = 49;
-  uint64_t sample_time_us{};
-  float quaternion_wxyz[4]{};  // body to the board's gravity-aligned reference
-  float gyro_radps[3]{};
-  float accel_mps2[3]{};  // specific force, including gravity
-};
-
-// Board to PC at 1 kHz. The pitch, torque and controller fields are not read.
+// Board to PC at 200 Hz. The pitch, torque and controller fields are not read.
 struct Gimbal
 {
   static constexpr uint8_t kKind = 0x11;
@@ -116,7 +105,7 @@ struct ChassisOdometry
   bool valid{};
 };
 
-using FromBoard = std::variant<SyncResponse, Imu, Gimbal, NavAck, ChassisOdometry>;
+using FromBoard = std::variant<SyncResponse, Gimbal, NavAck, ChassisOdometry>;
 
 std::vector<uint8_t> encode(const SyncRequest& message);
 std::vector<uint8_t> encode(const ChassisVelocity& message);

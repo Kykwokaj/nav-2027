@@ -2,8 +2,8 @@
 
 Two nodes:
 
-- `sentry_link` owns the USB link to the sentry's chassis board. It sends `/cmd_vel` to the board and
-  publishes the gimbal yaw, the gimbal board's IMU, the wheel velocity and the link status.
+- `sentry_link` owns the USB link to the sentry's gimbal board. It sends `/cmd_vel` to the board and
+  publishes the gimbal yaw, the wheel velocity and the link status.
 - `chassis_odometry` moves TriLIO's odometry from the LiDAR's IMU to the chassis centre, and
   publishes `/chassis/odometry` and `odom → base_link`.
 
@@ -34,36 +34,34 @@ ros2 launch sentry_link sentry_link.launch.py fake_board_port:=47100 allow_motio
 
 ## USB
 
-The board is `C0DE:CAFE`, with one vendor interface that the node opens through libusb. A normal user
-needs a udev rule:
+The PC connects to the gimbal board, `C0DE:CAFE`. Interface 0 is for the vision program and interface
+1 for navigation. The node opens interface 1 through libusb. A normal user needs a udev rule:
 
 ```text
 SUBSYSTEM=="usb", ATTR{idVendor}=="c0de", ATTR{idProduct}=="cafe", MODE="0666"
 ```
 
-**Only one process can open the interface, and the vision program (`vision-2027`) uses the same one.
-Navigation and vision cannot run together yet.**
-
-The node deselects and reselects the USB configuration each time it opens the board. Without that,
-the board's bulk IN endpoint can stay silent after a restart (fleet-2027 issue 146). The node also
-reopens the link when no packet arrives within 1 s of opening, or for 0.5 s later on.
+Only one process can open an interface, so vision and navigation can run together. Neither may reset the
+device: that would cut the other off. The node reopens the link when no packet arrives within 1 s of
+opening, or for 0.5 s later on.
 
 ## Messages
 
-The layouts are those of fleet-2027 `feat/sentry-tuning` at `ccfc501b`. `src/protocol.hpp` has the
-fields. The node accepts USB protocol 4.x (`bcdDevice`) and navigation protocol 1 (in `0x20`).
+The layouts are those of fleet-2027 `robots/sentry/gimbal-board/src/nav.rs`, read on 2026-12-28 as
+uncommitted work on `feat/sentry-tuning` at `ccfc501b`. `src/protocol.hpp` has the fields. The node
+accepts USB protocol 4.x (`bcdDevice`) and navigation protocol 1 (in `0x20`). Older firmware, with the
+link on the chassis board, has no interface 1 and is refused.
 
 | Kind | Message | Direction | Rate | Becomes |
 |---|---|---|---|---|
 | `0x80`, `0x01` | clock sync | PC ↔ board | 25 Hz | stamps on PC time |
 | `0xA0` | velocity | PC → board | 50 Hz | from `/cmd_vel` |
-| `0x10` | IMU | board → PC | 1 kHz | `/gimbal/imu` |
-| `0x11` | gimbal encoders | board → PC | 1 kHz | `/gimbal/joint_states` at about 200 Hz |
+| `0x11` | gimbal encoders | board → PC | 200 Hz | `/gimbal/joint_states` |
 | `0x20` | command answer | board → PC | each `0xA0`, and 20 Hz | `/chassis/link_status` |
 | `0x21` | wheel velocity | board → PC | 200 Hz | `/chassis/wheel_velocity`, when valid |
 
 - The board sends nothing unless a packet reached it in the last 200 ms. Clock sync keeps it talking.
-- `0x10` is stamped when the chassis board relays it, not when the gimbal board samples it.
+- The interface does not carry the gimbal board's IMU. Only vision's does.
 
 ## Motion
 

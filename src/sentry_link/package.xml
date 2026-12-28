@@ -2,7 +2,7 @@
 <package format="3">
   <name>sentry_link</name>
   <version>0.1.0</version>
-  <description>USB link to the sentry's chassis board, and odometry at the chassis centre.</description>
+  <description>USB link to the sentry's gimbal board, and odometry at the chassis centre.</description>
   <maintainer email="maintainers@example.invalid">Nav maintainers</maintainer>
   <license>BSD-3-Clause</license>
   <buildtool_depend>ament_cmake</buildtool_depend>

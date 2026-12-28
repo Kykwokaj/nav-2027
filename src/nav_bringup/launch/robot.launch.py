@@ -19,7 +19,7 @@ from nav_bringup.launch_parts import ROOT, foxglove, map_server, nav_planner
 # Raw sensor data, so that a run can be replayed through a changed TriLIO or planner. The registered
 # cloud is only here at 5 Hz, for viewing, when Foxglove runs: TriLIO makes it again from the raw data.
 RECORDED = [
-    '/livox/lidar', '/livox/imu', '/gimbal/imu', '/gimbal/joint_states', '/chassis/wheel_velocity',
+    '/livox/lidar', '/livox/imu', '/gimbal/joint_states', '/chassis/wheel_velocity',
     '/chassis/link_status', '/trilio/odometry', '/trilio/odometry/corrected', '/trilio/localization/status',
     '/trilio/localization/pose', '/chassis/odometry', '/diagnostics', '/tf', '/tf_static', '/map', '/goal_pose',
     '/cmd_vel', '/nav/path', '/nav/costmap', '/nav/arrived', '/trilio/cloud_registered_throttle', '/rosout',

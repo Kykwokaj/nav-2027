@@ -52,14 +52,6 @@ void read(Reader in, SyncResponse& m)
   m.sent_time_us = in.u64();
 }
 
-void read(Reader in, Imu& m)
-{
-  m.sample_time_us = in.u64();
-  for (auto& v : m.quaternion_wxyz) v = in.f32();
-  for (auto& v : m.gyro_radps) v = in.f32();
-  for (auto& v : m.accel_mps2) v = in.f32();
-}
-
 void read(Reader in, Gimbal& m)
 {
   // Each pair is yaw then pitch.
@@ -122,7 +114,6 @@ std::optional<FromBoard> decode(const uint8_t* packet, std::size_t size)
   if (size == 0) return std::nullopt;
   switch (packet[0]) {
     case SyncResponse::kKind: return readAs<SyncResponse>(packet, size);
-    case Imu::kKind: return readAs<Imu>(packet, size);
     case Gimbal::kKind: return readAs<Gimbal>(packet, size);
     case NavAck::kKind: return readAs<NavAck>(packet, size);
     case ChassisOdometry::kKind: return readAs<ChassisOdometry>(packet, size);

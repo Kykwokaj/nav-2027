@@ -10,7 +10,7 @@ import launch_testing
 import rclpy
 from geometry_msgs.msg import TwistStamped
 from rclpy.qos import qos_profile_sensor_data
-from sensor_msgs.msg import Imu, JointState
+from sensor_msgs.msg import JointState
 from sentry_link_msgs.msg import LinkStatus
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "scripts"))
@@ -31,8 +31,7 @@ class Client:
     def __init__(self):
         rclpy.init()
         self.node = rclpy.create_node("sentry_link_test_client")
-        self.imus, self.joints, self.wheels, self.statuses = [], [], [], []
-        self.node.create_subscription(Imu, "/gimbal/imu", self.imus.append, 200)
+        self.joints, self.wheels, self.statuses = [], [], []
         self.node.create_subscription(JointState, "/gimbal/joint_states", self.joints.append, qos_profile_sensor_data)
         self.node.create_subscription(
             TwistStamped, "/chassis/wheel_velocity", self.wheels.append, qos_profile_sensor_data)

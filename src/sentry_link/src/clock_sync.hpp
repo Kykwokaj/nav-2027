@@ -1,5 +1,5 @@
 #pragma once
-// Offset between the PC's steady clock and the chassis board's clock, from SyncRequest/SyncResponse.
+// Offset between the PC's steady clock and the gimbal board's clock, from SyncRequest/SyncResponse.
 //
 // The PC records T1 when it sends a request and T4 when the reply arrives; the board reports T2 and T3.
 // The offset (board minus PC) is ((T2 - T1) + (T3 - T4)) / 2. An exchange whose round trip, less the

@@ -11,7 +11,6 @@
 #include <deque>
 #include <stdexcept>
 #include <string>
-#include <thread>
 
 namespace sentry_link
 {
@@ -19,8 +18,8 @@ using Clock = std::chrono::steady_clock;
 
 namespace
 {
-constexpr int kConfiguration = 1;
-constexpr auto kReselectPause = std::chrono::milliseconds(50);
+// The vision program owns interface 0. Both can be open at once, so nothing here may reset the device.
+constexpr int kNavInterface = 1;
 }  // namespace
 
 struct UsbLink::State
@@ -65,29 +64,6 @@ const char* statusName(libusb_transfer_status status)
     case LIBUSB_TRANSFER_OVERFLOW: return "packet larger than the buffer";
   }
   return "unknown status";
-}
-
-// Deselects and reselects the board's configuration. After an earlier open, the board's bulk IN can
-// stay stuck: open and claim succeed but no packet ever arrives (fleet-2027#146). This clears it and
-// is harmless on a healthy board. It must run before claiming, with no kernel driver bound.
-void reselectConfiguration(libusb_device_handle* handle)
-{
-  libusb_config_descriptor* config = nullptr;
-  // Fails on a board left unconfigured, which has no driver to detach either.
-  if (libusb_get_active_config_descriptor(libusb_get_device(handle), &config) == 0) {
-    const int interfaces = config->bNumInterfaces;
-    libusb_free_config_descriptor(config);
-    for (int i = 0; i < interfaces; ++i) {
-      if (libusb_kernel_driver_active(handle, i) != 1) continue;
-      const int rc = libusb_detach_kernel_driver(handle, i);
-      if (rc != 0) throw LinkError(usbError("detach kernel driver from board", rc));
-    }
-  }
-  int rc = libusb_set_configuration(handle, -1);
-  if (rc != 0) throw LinkError(usbError("deselect board configuration", rc));
-  std::this_thread::sleep_for(kReselectPause);
-  rc = libusb_set_configuration(handle, kConfiguration);
-  if (rc != 0) throw LinkError(usbError("reselect board configuration", rc));
 }
 
 std::string hex4(uint16_t value)
@@ -145,7 +121,7 @@ UsbLink::State::~State()
     // A transfer still in flight cannot be freed safely; leaking it is the lesser harm at shutdown.
     if (read.transfer != nullptr && !read.active) libusb_free_transfer(read.transfer);
   }
-  if (claimed) libusb_release_interface(handle, 0);
+  if (claimed) libusb_release_interface(handle, kNavInterface);
   if (handle != nullptr) libusb_close(handle);
   if (context != nullptr) libusb_exit(context);
 }
@@ -189,17 +165,12 @@ UsbLink::UsbLink(uint16_t vendor_id, uint16_t product_id, uint16_t protocol_vers
     s.handle = nullptr;
     throw LinkError(usbError("open board", rc));
   }
-  reselectConfiguration(s.handle);
   libusb_set_auto_detach_kernel_driver(s.handle, 1);
-  rc = libusb_claim_interface(s.handle, 0);
-  if (rc != 0) throw LinkError(usbError("claim board interface", rc));
-  s.claimed = true;
-
   libusb_config_descriptor* config = nullptr;
   rc = libusb_get_active_config_descriptor(libusb_get_device(s.handle), &config);
   if (rc != 0) throw LinkError(usbError("read board configuration", rc));
-  for (int a = 0; config->bNumInterfaces > 0 && a < config->interface[0].num_altsetting; ++a) {
-    const auto& setting = config->interface[0].altsetting[a];
+  for (int a = 0; config->bNumInterfaces > kNavInterface && a < config->interface[kNavInterface].num_altsetting; ++a) {
+    const auto& setting = config->interface[kNavInterface].altsetting[a];
     for (int e = 0; e < setting.bNumEndpoints; ++e) {
       const auto& endpoint = setting.endpoint[e];
       if ((endpoint.bmAttributes & LIBUSB_TRANSFER_TYPE_MASK) != LIBUSB_TRANSFER_TYPE_BULK) continue;
@@ -211,7 +182,12 @@ UsbLink::UsbLink(uint16_t vendor_id, uint16_t product_id, uint16_t protocol_vers
     }
   }
   libusb_free_config_descriptor(config);
-  if (s.in_endpoint == 0 || s.out_endpoint == 0) throw LinkError("board has no bulk endpoint pair");
+  if (s.in_endpoint == 0 || s.out_endpoint == 0) {
+    throw LinkError("board has no navigation interface: flash gimbal-board firmware with USB interface 1");
+  }
+  rc = libusb_claim_interface(s.handle, kNavInterface);
+  if (rc != 0) throw LinkError(usbError("claim the navigation interface", rc));
+  s.claimed = true;
 
   for (auto& read : s.reads) {
     read.state = &s;

@@ -5,14 +5,12 @@ Packages meet only at the topics and frames below. Change this file first, then 
 ## Robot
 
 - One Livox MID360, mounted upside down.
-- The gimbal board's IMU (BMI088, on the pitch stage) arrives over the chassis board's USB.
-- The board protocol is fleet-2027 `feat/sentry-tuning` at `ccfc501b`,
-  `robots/sentry/chassis-board/src/{nav,vision_transport}.rs`.
+- The PC connects to the gimbal board over USB: interface 0 for vision, 1 for navigation.
+- The board protocol is fleet-2027's `robots/sentry/gimbal-board/src/nav.rs`.
 - The LiDAR turns with the gimbal's yaw and does not pitch.
 
 TriLIO runs on the MID360's own IMU. It is rigid with the LiDAR and shares its clock. The gimbal
-board's IMU pitches with the barrel and the LiDAR does not, so it cannot drive TriLIO. `sentry_link`
-publishes it for recordings.
+board's IMU pitches with the barrel and the LiDAR does not, so it cannot drive TriLIO.
 
 ## Frames
 
@@ -40,7 +38,6 @@ because the LiDAR is upside down. Never assume the robot starts facing `odom`'s 
 | `/trilio/cloud_registered` | `sensor_msgs/PointCloud2` in `odom` | TriLIO → `nav_planner` |
 | `/chassis/odometry` | `nav_msgs/Odometry`, `odom` → `base_link`, twist in `base_link` | `chassis_odometry` → `nav_planner` |
 | `/gimbal/joint_states` | `sensor_msgs/JointState`, joint `gimbal_yaw` | `sentry_link` → `chassis_odometry` |
-| `/gimbal/imu` | `sensor_msgs/Imu`, SI units | `sentry_link` → recording |
 | `/chassis/wheel_velocity` | `geometry_msgs/TwistStamped`, chassis axes | `sentry_link` → recording |
 | `/chassis/link_status` | `sentry_link_msgs/LinkStatus` | `sentry_link` → operator |
 | `/map` | `nav_msgs/OccupancyGrid`, latched | `map_server` → `nav_planner` |

@@ -1,4 +1,4 @@
-// Bridges navigation to the chassis board over its USB vendor interface, or UDP to the fake board.
+// Bridges navigation to the gimbal board over its USB vendor interface, or UDP to the fake board.
 //
 // The link also carries the gimbal yaw that chassis_odometry needs, so this node always runs.
 // Velocity is the only thing that can move the chassis: without allow_motion_output the node never
@@ -14,7 +14,6 @@
 
 #include <geometry_msgs/msg/twist_stamped.hpp>
 #include <rclcpp/rclcpp.hpp>
-#include <sensor_msgs/msg/imu.hpp>
 #include <sensor_msgs/msg/joint_state.hpp>
 #include <sentry_link_msgs/msg/link_status.hpp>
 
@@ -53,8 +52,6 @@ constexpr auto kSilenceTimeout = 500ms;
 constexpr auto kFirstPacketTimeout = 1s;
 constexpr auto kReopenInterval = 1s;
 constexpr auto kStatusPeriod = 100ms;
-// Gimbal arrives at 1 kHz; chassis_odometry interpolates, so 200 Hz is enough.
-constexpr uint64_t kJointStatePeriodUs = 4500;
 }  // namespace
 
 class SentryLinkNode final : public rclcpp::Node
@@ -74,8 +71,6 @@ public:
     status_pub_ = create_publisher<sentry_link_msgs::msg::LinkStatus>("/chassis/link_status", reliable);
     joint_pub_ = create_publisher<sensor_msgs::msg::JointState>("/gimbal/joint_states", rclcpp::SensorDataQoS());
     wheel_pub_ = create_publisher<geometry_msgs::msg::TwistStamped>("/chassis/wheel_velocity", rclcpp::SensorDataQoS());
-    // Reliable, as TriLIO asks of its IMU topic.
-    imu_pub_ = create_publisher<sensor_msgs::msg::Imu>("/gimbal/imu", rclcpp::QoS(200).reliable());
     cmd_sub_ = create_subscription<geometry_msgs::msg::TwistStamped>(
       "/cmd_vel", reliable, [this](geometry_msgs::msg::TwistStamped::ConstSharedPtr message) {
         const std::lock_guard<std::mutex> lock(mutex_);
@@ -114,17 +109,17 @@ private:
         try {
           link = open();
           resetSession();
-          RCLCPP_INFO(get_logger(), "chassis board link open%s; motion output is %s",
+          RCLCPP_INFO(get_logger(), "gimbal board link open%s; motion output is %s",
                       fake_board_port_ != 0 ? " to the FAKE board" : "", allow_motion_output_ ? "ON" : "off");
         } catch (const std::exception& error) {
-          RCLCPP_WARN_THROTTLE(get_logger(), *get_clock(), 5000, "chassis board link: %s", error.what());
+          RCLCPP_WARN_THROTTLE(get_logger(), *get_clock(), 5000, "gimbal board link: %s", error.what());
           continue;
         }
       }
       try {
         serve(*link);
       } catch (const std::exception& error) {
-        RCLCPP_ERROR(get_logger(), "chassis board link lost: %s", error.what());
+        RCLCPP_ERROR(get_logger(), "gimbal board link lost: %s", error.what());
         link.reset();
         resetSession();
         publishStatus();
@@ -147,7 +142,6 @@ private:
     clock_.reset();
     last_packet_.reset();
     last_board_time_us_.reset();
-    last_joint_us_.reset();
     ack_.reset();
     opened_at_ = next_sync_ = next_command_ = Clock::now();
   }
@@ -235,9 +229,8 @@ private:
   void noteBoardTime(uint64_t board_us)
   {
     if (last_board_time_us_ && board_us + 1'000'000 < *last_board_time_us_) {
-      RCLCPP_WARN(get_logger(), "chassis board clock went back; resynchronizing");
+      RCLCPP_WARN(get_logger(), "gimbal board clock went back; resynchronizing");
       clock_.reset();
-      last_joint_us_.reset();
     }
     last_board_time_us_ = board_us;
   }
@@ -256,38 +249,11 @@ private:
     clock_.response(m.id, m.received_time_us, m.sent_time_us, steadyUs(Clock::now()));
   }
 
-  void handle(const Imu& m)
-  {
-    noteBoardTime(m.sample_time_us);
-    const auto stamp = rosTime(m.sample_time_us);
-    if (!stamp) return;
-    // A new clock estimate can step the stamps back by a fraction of a millisecond. Consumers of an
-    // IMU need them to increase.
-    if (last_imu_stamp_ && *stamp <= *last_imu_stamp_ && (*last_imu_stamp_ - *stamp).seconds() < 0.1) return;
-    last_imu_stamp_ = stamp;
-    sensor_msgs::msg::Imu imu;
-    imu.header.stamp = *stamp;
-    imu.header.frame_id = "gimbal_imu";
-    imu.orientation.w = m.quaternion_wxyz[0];
-    imu.orientation.x = m.quaternion_wxyz[1];
-    imu.orientation.y = m.quaternion_wxyz[2];
-    imu.orientation.z = m.quaternion_wxyz[3];
-    imu.angular_velocity.x = m.gyro_radps[0];
-    imu.angular_velocity.y = m.gyro_radps[1];
-    imu.angular_velocity.z = m.gyro_radps[2];
-    imu.linear_acceleration.x = m.accel_mps2[0];
-    imu.linear_acceleration.y = m.accel_mps2[1];
-    imu.linear_acceleration.z = m.accel_mps2[2];
-    imu_pub_->publish(imu);
-  }
-
   void handle(const Gimbal& m)
   {
     noteBoardTime(m.sample_time_us);
-    if (last_joint_us_ && m.sample_time_us < *last_joint_us_ + kJointStatePeriodUs) return;
     const auto stamp = rosTime(m.sample_time_us);
     if (!stamp) return;  // without a clock estimate the angle cannot be placed in time
-    last_joint_us_ = m.sample_time_us;
     sensor_msgs::msg::JointState joint;
     joint.header.stamp = *stamp;
     joint.name = {"gimbal_yaw"};
@@ -361,14 +327,12 @@ private:
   uint16_t sequence_{};
   Clock::time_point next_sync_{}, next_command_{}, opened_at_{}, last_status_{};
   std::optional<Clock::time_point> last_packet_;
-  std::optional<uint64_t> last_board_time_us_, last_joint_us_;
-  std::optional<rclcpp::Time> last_imu_stamp_;
+  std::optional<uint64_t> last_board_time_us_;
   std::optional<NavAck> ack_;
 
   std::atomic<bool> stopping_{false};
   std::thread io_thread_;
   rclcpp::Publisher<sentry_link_msgs::msg::LinkStatus>::SharedPtr status_pub_;
-  rclcpp::Publisher<sensor_msgs::msg::Imu>::SharedPtr imu_pub_;
   rclcpp::Publisher<sensor_msgs::msg::JointState>::SharedPtr joint_pub_;
   rclcpp::Publisher<geometry_msgs::msg::TwistStamped>::SharedPtr wheel_pub_;
   rclcpp::Subscription<geometry_msgs::msg::TwistStamped>::SharedPtr cmd_sub_;
