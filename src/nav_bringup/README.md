@@ -65,7 +65,7 @@ ros2 launch nav_bringup robot.launch.py mode:=match motion:=true
 - `preflight` only listens. It prints pass or fail lines and exits non-zero on a failure. Use
   `--mapping` when there is no prior map.
 - Every run is recorded to `~/nav_bags` as MCAP. Change it with `record_dir:=`.
-- The LiDAR is `192.168.1.146` and the PC's port `192.168.1.50`. Change them with `lidar_ip:=` and
+- The LiDAR is `192.168.1.107` and the PC's port `192.168.1.50`. Change them with `lidar_ip:=` and
   `host_ip:=`. The ports are in `config/mid360.json`.
 - `mode:=match` needs TriLIO's map and the grid made from it, see
   [localization](../../localization/README.md).
@@ -74,5 +74,6 @@ ros2 launch nav_bringup robot.launch.py mode:=match motion:=true
 
 - `maps/innowing.pgm`: `HKU_Astar_Nav_26`, `main` at `83b6d59`, `sim_nav/src/bot_sim/map`.
 - The board's command handling: `fleet-2027`, `feat/sentry-tuning` at `ccfc501b`, `nav.rs`.
-- The default LiDAR addresses and the preflight's delay check: `sentry-nav-ros2`,
-  `feat/20261225-align` at `bc4df6b`, `sentry_web_nav`.
+- The default LiDAR address: the MID360 on the sentry's PC, 28 December 2026.
+- The preflight's delay check: `sentry-nav-ros2`, `feat/20261225-align` at `bc4df6b`,
+  `sentry_web_nav`.

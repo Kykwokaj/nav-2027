@@ -90,7 +90,7 @@ def generate_launch_description():
                               description='obstacle map for match mode. TriLIO\'s own map is named in match.toml'),
         DeclareLaunchArgument('motion', default_value='false', choices=['true', 'false'],
                               description='send velocities to the chassis'),
-        DeclareLaunchArgument('lidar_ip', default_value='192.168.1.146'),
+        DeclareLaunchArgument('lidar_ip', default_value='192.168.1.107'),
         DeclareLaunchArgument('host_ip', default_value='192.168.1.50', description="this PC's address"),
         DeclareLaunchArgument('localization_dir', default_value=str(root / 'localization')),
         DeclareLaunchArgument('record_dir', default_value='~/nav_bags'),

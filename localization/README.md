@@ -96,3 +96,5 @@ use the height difference.
 
 Not tested: the live MID360 driver, this robot, fast spin on real data, localizing in a real map,
 starting away from the map's origin, and Linux.
+
+Known problems are in [TRILIO_ISSUES.md](TRILIO_ISSUES.md).
