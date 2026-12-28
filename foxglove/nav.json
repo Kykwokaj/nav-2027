@@ -7,7 +7,7 @@
           "title": "Drive",
           "layout": {
             "direction": "row",
-            "splitPercentage": 84,
+            "splitPercentage": 78,
             "first": "3D!drive",
             "second": {
               "direction": "column",
@@ -26,7 +26,7 @@
           "title": "Tune",
           "layout": {
             "direction": "row",
-            "splitPercentage": 70,
+            "splitPercentage": 60,
             "first": {
               "direction": "column",
               "splitPercentage": 34,
@@ -168,7 +168,7 @@
       "foxglovePanelTitle": "Goal",
       "path": "/nav/arrived.data",
       "style": "background",
-      "fontSize": 30,
+      "fontSize": 18,
       "fallbackColor": "#6b6b6b",
       "fallbackLabel": "No planner",
       "rules": [
@@ -190,7 +190,7 @@
       "foxglovePanelTitle": "Chassis",
       "path": "/studio_script/link.state",
       "style": "background",
-      "fontSize": 30,
+      "fontSize": 18,
       "fallbackColor": "#6b6b6b",
       "fallbackLabel": "No link",
       "rules": [

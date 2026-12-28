@@ -37,8 +37,9 @@ Source the workspace before launching, or `/chassis/link_status` has no message 
 **Drive.** The red axis is `base_link`'s X: the gimbal's heading, not the chassis front.
 
 - To send a goal, press the publish button on the map, click the position, then click the heading.
-- To give a pose estimate, hold the publish button and choose the pose estimate. Read
-  [Pose estimate](#pose-estimate) first.
+- To give a pose estimate, right-click the publish button and choose the pose estimate. Read
+  [Pose estimate](#pose-estimate) first. The button keeps the last choice, so set it back to pose
+  before sending a goal.
 - Warnings say why the planner stopped.
 
 **Tune.** Forward velocity, left velocity, and the error between commanded and measured, all in
@@ -108,6 +109,10 @@ the pose of its IMU, which is upside down. A click is upright, so the guess is 1
 sends the same message. This is from TriLIO's code at `e0bf40d8` and arithmetic; it was not run.
 Use `start_zone` in `localization/match.toml`.
 
+A heading of exactly 180° in `map` is sent as a half turn about Y instead of Z, so that pose is upside
+down. A few pixels either side is correct. `nav_planner` ignores the goal's heading, so goals are not
+affected.
+
 ### Live parameters
 
 `nav_planner` accepts a new value but reads its parameters only at start. With `max_speed` set to 0.4
@@ -118,8 +123,11 @@ and restart.
 
 - Foxglove 3.8.2 with a new profile and no DNS shows only a sign-in page. It cannot connect to a robot
   until someone signs in.
-- **Not verified:** whether a laptop that is already signed in works without internet, and for how
-  long. Test it with Wi-Fi off before a competition.
+- Already signed in, it works without internet. Foxglove was quit and reopened with every outside host
+  blocked for the app. The layout, live data, parameters and a goal all worked. It shows one error,
+  "Layout sync failed".
+- **Not verified:** how long the sign-in lasts offline. The laptop had been online minutes before. Open
+  Foxglove online shortly before a competition, and import `nav.json` then.
 - Foxglove's offline licence is on the Enterprise plan
   ([standalone licence](https://docs.foxglove.dev/docs/standalone-license)).
 - The free plan has 3 users ([pricing](https://foxglove.dev/pricing), read 2026-12-28). An academic
@@ -137,7 +145,7 @@ all worked. Install it on the operator laptop before a competition.
 
 ### Not verified
 
-- `nav.json` in Foxglove itself. It was tested in Lichtblick.
+- A recording in Foxglove itself. It was opened in Lichtblick.
 - `install.sh` on Linux. It was run on a Mac.
 - A real robot, NUC, Wi-Fi link or MID360. The robot was `sim.launch.py` and `fake_board.py`.
 - That the remote stops the robot. `LinkStatus.msg` says it takes the chassis back.
