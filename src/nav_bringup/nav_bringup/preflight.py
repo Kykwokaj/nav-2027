@@ -157,7 +157,8 @@ def main():
     node.create_subscription(String, '/trilio/localization/status', lambda m: latest.update(localization=m.data), 10)
     node.create_subscription(OccupancyGrid, '/map', lambda m: latest.update(map=m), latched)
     if not args.mapping:
-        node.create_subscription(PointCloud2, '/trilio/cloud_registered', clouds.append, listen, raw=True)
+        # A lambda: rclpy cannot inspect a built-in method.
+        node.create_subscription(PointCloud2, '/trilio/cloud_registered', lambda m: clouds.append(m), listen, raw=True)
     buffer = Buffer()
     odometry = AsyncParameterClient(node, 'chassis_odometry')
     listener = TransformListener(buffer, node)      # noqa: F841, it must stay alive
