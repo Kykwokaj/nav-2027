@@ -86,21 +86,13 @@ use the height difference.
   JSON. The driver applies that to the points only, which would break the value above.
 - **`trilio_imu` on the robot.** `chassis_odometry` needs this mounting, not TriLIO.
 
-### Using the gimbal board's IMU
-
-`match.toml` ends with a commented example that uses `/gimbal/imu` as the primary IMU. Three things
-must be true first:
-
-- The LiDAR is rigid with that IMU, which means it is on the pitch stage.
-- The LiDAR-to-IMU transform is calibrated. The zeros in the example are placeholders.
-- Both sensors' timestamps share a clock, or `clock` holds the measured offset.
-
-`trilio_imu` then means the gimbal board's IMU, so `chassis_odometry`'s mounting changes too.
-
 ## Tested
 
-Synthetic data only: TriLIO's generated 14 x 9 m arena, an upside-down IMU at 200 Hz and up to
-19 rad/s of spin, on a Mac. Mapping, the grid, and localizing from the same start all work there.
+- **Synthetic data:** TriLIO's generated 14 x 9 m arena, an upside-down IMU at 200 Hz and up to
+  19 rad/s of spin, on a Mac. Mapping, the grid, and localizing from the same start all work there.
+- **Real data:** one 359 s recording from an upside-down MID360, replayed at 5x on a Mac with
+  `mapping.toml`. The sensor is still for about 260 s, moves about 8 m, then stops. Tracking held and
+  the grid's walls are straight. There was no ground truth.
 
-Not tested: a real MID360 or its driver, this robot, a real arena, starting away from the map's
-origin, `/gimbal/imu` with real data, and Linux.
+Not tested: the live MID360 driver, this robot, fast spin on real data, localizing in a real map,
+starting away from the map's origin, and Linux.

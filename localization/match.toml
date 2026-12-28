@@ -33,18 +33,3 @@ height_m = 0.0
 # It does not depend on how the MID360 is mounted.
 [tuning.pipeline.lidar]
 extrinsic_translation = [-0.011, -0.02329, 0.04412]
-
-# To drive TriLIO with the gimbal board's IMU, read "Using the gimbal board's IMU" in README.md,
-# delete the [input] table and [tuning.pipeline.lidar], and use this instead, in both files:
-#
-# [input]
-# primary_imu = 0
-# [[input.imus]]
-# topic = "/gimbal/imu"
-# accel_scale = 1.0 # m/s²
-# [[input.lidars]]
-# topic = "/livox/lidar"
-# extrinsic = { translation = [0.0, 0.0, 0.0], rotation_xyzw = [0.0, 0.0, 0.0, 1.0] } # LiDAR to IMU, calibrate
-# clock = { offset_ns = 0, reference_ns = 0, skew_ppb = 0 } # LiDAR time to IMU time, measure
-# [tuning.pipeline.saturation]
-# accel_limit_m_s2 = 57.9 # just under the ±6 g range the gimbal board sets

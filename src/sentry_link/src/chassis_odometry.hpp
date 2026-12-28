@@ -7,7 +7,7 @@
 //   C  the chassis: origin at its centre at ground height, x forward; R_G = R_C * R_z(yaw)
 //   base_link: the origin of C with the axes of G
 // Yaw is the encoder's: the gimbal relative to the chassis, counterclockwise positive.
-// I is taken as fixed in G: a LiDAR that also pitches with the barrel would need the pitch encoder.
+// I is fixed in G: the LiDAR turns with the gimbal's yaw and does not pitch.
 
 #include <Eigen/Geometry>
 

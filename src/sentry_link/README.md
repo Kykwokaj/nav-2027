@@ -80,9 +80,7 @@ fields. The node accepts USB protocol 4.x (`bcdDevice`) and navigation protocol 
 
 ## Chassis odometry
 
-- The conversion assumes that the LiDAR turns with the gimbal's yaw at a **fixed pitch**. Whether it
-  also pitches with the barrel is not confirmed. If it does, the result is wrong whenever the barrel
-  moves, and the conversion needs the pitch encoder too.
+- The LiDAR turns with the gimbal's yaw and does not pitch, so only the yaw encoder is used.
 - The LiDAR's stamps must be on the PC's clock, because the gimbal yaw is looked up at the odometry's
   stamp. With no yaw within `max_joint_age` the node publishes nothing and warns.
 - While TriLIO reports itself lost, the node publishes nothing, so the planner stops.
