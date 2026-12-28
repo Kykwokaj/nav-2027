@@ -54,6 +54,13 @@ YAML::Node config(const LiveMap::Params& p) {
   c["raycasting"]["p_occ"] = 0.85;
   c["raycasting"]["p_free"] = 0.499;
 
+  // Rays do not reach every marked cell again: the LiDAR sees nothing above 7 degrees, and the gimbal
+  // blocks its view to one side. Without this, a person who walks past leaves marks for good.
+  c["decay"]["enable"] = true;
+  c["decay"]["keep_time"] = p.forget_after;
+  c["decay"]["clear_time"] = p.forget_after + 0.1;
+  c["decay"]["active_list_enable"] = true;
+
   // A return outside these heights is no obstacle, but its ray still clears cells.
   c["obstacle_height_filter"]["enable"] = true;
   c["obstacle_height_filter"]["odom_to_ground"] = p.lidar_height;
@@ -89,11 +96,12 @@ LiveMap::LiveMap(const Params& params) : params_(params) {
     throw std::invalid_argument(
         "lidar_height and min_obstacle_height must be positive, and max_obstacle_height higher");
   }
+  if (!(params.forget_after > 0.0)) throw std::invalid_argument("forget_after must be positive");
   cfg_ = rog_map::Config(yaml_loader::YamlLoader(config(params)), "rog_map");
   init();
 }
 
-bool LiveMap::update(const rog_map::PointCloud& cloud, const Eigen::Vector3d& base) {
+bool LiveMap::update(const rog_map::PointCloud& cloud, const Eigen::Vector3d& base, double now) {
   rog_map::PointCloud points;
   points.reserve(cloud.size());
   std::unordered_set<int64_t> taken;
@@ -112,7 +120,7 @@ bool LiveMap::update(const rog_map::PointCloud& cloud, const Eigen::Vector3d& ba
   // What ROGMap::updateMap does, without its timing output on every call.
   const super_utils::Pose lidar{base + Eigen::Vector3d(0, 0, params_.lidar_height), Eigen::Quaterniond::Identity()};
   updateRobotState(lidar);
-  setUpdateTime(getSystemWalltimeNow());
+  setUpdateTime(now);
   updateProbMap(points, lidar);
   if (mapFrameCount() == frames) return false;
 

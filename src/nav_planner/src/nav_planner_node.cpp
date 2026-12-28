@@ -156,6 +156,7 @@ class NavPlannerNode : public rclcpp::Node {
     p.min_obstacle_height = parameter("rog_map.min_obstacle_height");
     p.max_obstacle_height = parameter("rog_map.max_obstacle_height");
     p.max_ramp_deg = parameter("rog_map.max_ramp_deg");
+    p.forget_after = parameter("rog_map.forget_after");
     p.robot_radius = parameter("robot_radius");
     return p;
   }

@@ -19,13 +19,15 @@ class LiveMap : private rog_map::ROGMap {
     double min_obstacle_height = 0.1;
     double max_obstacle_height = 0.8;
     double max_ramp_deg = 15.0;
+    double forget_after = 5.0;
     double robot_radius = 0.35;
   };
 
   explicit LiveMap(const Params& params);
 
-  /// `base` is base_link in odom, on the ground. False when no point was usable.
-  bool update(const rog_map::PointCloud& cloud, const Eigen::Vector3d& base);
+  /// `base` is base_link in odom, on the ground. `now` is in seconds, on any clock that does not go
+  /// back. False when no point was usable.
+  bool update(const rog_map::PointCloud& cloud, const Eigen::Vector3d& base, double now = steadyNow());
 
   /// Returns closer to base_link than this are the robot itself.
   void setRobotRadius(double radius) { params_.robot_radius = radius; }
@@ -34,9 +36,10 @@ class LiveMap : private rog_map::ROGMap {
   const DistanceField& field() const { return field_; }
 
  private:
-  const double getSystemWalltimeNow() override {
+  static double steadyNow() {
     return std::chrono::duration<double>(std::chrono::steady_clock::now().time_since_epoch()).count();
   }
+  const double getSystemWalltimeNow() override { return steadyNow(); }
 
   /// Make the distance field from the cells at obstacle height around `base`.
   void flatten(const Eigen::Vector3d& base);

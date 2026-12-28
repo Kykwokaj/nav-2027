@@ -32,6 +32,10 @@ ones to the file. `control_rate` and `rog_map.*` refuse a change and need a rest
 - Obstacle heights are above the ground under `base_link`. `lidar_height` only places the start of
   the rays that clear old obstacles.
 - Unknown cells of `/map` count as free, as last season.
+- A live obstacle that no return confirms for `forget_after` is gone. In two recordings from the robot, with
+  people walking past, marks with nothing there covered 6 to 9% of the floor within 2 m without this, and
+  0.5% with it. The gimbal blocks the LiDAR's view behind it and to its right, so real obstacles there
+  are forgotten too, unless they are in `/map`.
 
 ## Code
 

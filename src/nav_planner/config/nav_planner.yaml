@@ -25,3 +25,5 @@ nav_planner:
       min_obstacle_height: 0.1  # m. Lower things are ground that the robot drives over
       max_obstacle_height: 0.8  # m. The robot passes under higher things
       max_ramp_deg: 15.0        # degrees. Flat surfaces up to this slope are ground. 0 makes every ramp an obstacle
+      forget_after: 5.0         # s. An obstacle that no return confirms for this long is gone. The gimbal blocks the
+                                # view behind it, so the robot also forgets real obstacles there

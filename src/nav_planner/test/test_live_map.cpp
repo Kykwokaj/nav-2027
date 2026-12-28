@@ -172,6 +172,25 @@ TEST_F(LiveMapTest, AOneMetreGapStaysOpen) {
   std::printf("least clearance in the middle of a 1.0 m gap: %.3f m\n", least);
 }
 
+// A person who walks behind the robot leaves marks that no ray reaches again. A wall in view stays.
+TEST_F(LiveMapTest, ForgetsWhatNoReturnConfirms) {
+  const Eigen::Vector3d base(700, 0, -0.5);
+  PointCloud wall, both;
+  addFace(wall, base.x() + 2, 0, -0.4, 0.2);
+  both = wall;
+  addFace(both, base.x() - 2, 0, -0.4, 0.2);
+  double now = 1e6;  // s
+  for (int i = 0; i < 5; ++i) map_->update(both, base, now);
+  const auto show_wall = [&](double seconds) {
+    for (const double end = now + seconds; now < end; now += 0.05) map_->update(wall, base, now);
+  };
+  show_wall(4.5);
+  EXPECT_LT(distance(base.x() - 2, 0), 0.1F);
+  show_wall(1.0);
+  EXPECT_GT(distance(base.x() - 2, 0), 1.0F);
+  EXPECT_LT(distance(base.x() + 2, 0), 0.1F);
+}
+
 // A wall close by takes most of the points. Late steps also carry several clouds at once, and must
 // not take so long that the next one is later still.
 TEST_F(LiveMapTest, UpdateTime) {
