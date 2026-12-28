@@ -1,0 +1,27 @@
+nav_planner:
+  ros__parameters:
+    # Path
+    robot_radius: 0.35          # m. The planner never puts base_link closer than this to an obstacle
+    safety_margin: 0.25         # m beyond robot_radius where paths cost more, so the robot keeps away if it can
+
+    # Speed
+    max_speed: 1.5              # m/s. The board limits navigation to 1.5
+    max_acceleration: 5.0       # m/s^2, how fast the command may change
+    braking_deceleration: 2.0   # m/s^2 the chassis reaches for certain when it brakes. Measure it, and err low
+    latency: 0.2                # s from an obstacle appearing to the wheels braking
+    slow_down_distance: 2.0     # m from the goal where the robot starts to slow down, to a fifth of max_speed
+    arrival_tolerance: 0.25     # m from the goal that counts as arrived. A goal too close to an obstacle moves by up to this
+    velocity_kp: 0.8            # m/s of command per m/s of speed error
+    velocity_ki: 0.5            # the same, per second that the error lasts
+    velocity_kd: 0.2            # the same, per m/s^2 of change in the error
+
+    # Timing
+    control_rate: 20.0          # Hz
+    input_timeout: 0.3          # s. The robot stops when its pose or the cloud is older
+
+    # Live obstacles. Heights are above the ground under base_link
+    rog_map:
+      lidar_height: 0.5         # m. Measure it on the robot
+      min_obstacle_height: 0.1  # m. Lower things are ground that the robot drives over
+      max_obstacle_height: 0.8  # m. The robot passes under higher things
+      max_ramp_deg: 15.0        # degrees. Flat surfaces up to this slope are ground. 0 makes every ramp an obstacle
