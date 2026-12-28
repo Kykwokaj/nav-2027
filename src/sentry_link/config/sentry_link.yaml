@@ -14,12 +14,13 @@ sentry_link:
 
 chassis_odometry:
   ros__parameters:
-    # The LiDAR's mounting, NOT MEASURED YET. Metres and radians.
+    # The LiDAR's mounting, in metres and radians. From the CAD model, NOT CHECKED ON THE ROBOT: see
+    # "LiDAR mounting" in README.md.
 
     # The yaw axis from the chassis centre, x forward and y left. Keep z at 0.
     yaw_axis_in_chassis: [0.0, 0.0, 0.0]
     # The MID360's IMU from the yaw axis, in gimbal axes. z is its height above the ground.
-    imu_in_gimbal: [0.0, 0.0, 0.0]
+    imu_in_gimbal: [0.091, 0.088, 0.522]
     # The IMU's roll, pitch and yaw in gimbal axes (roll first). Roll pi is upside down.
     imu_rpy_in_gimbal: [3.141592653589793, 0.0, 0.0]
     # Publish nothing when the gimbal angle is older than this at the odometry's stamp, in seconds.

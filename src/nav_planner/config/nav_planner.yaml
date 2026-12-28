@@ -21,7 +21,7 @@ nav_planner:
 
     # Live obstacles. Heights are above the ground under base_link
     rog_map:
-      lidar_height: 0.5         # m. Measure it on the robot
+      lidar_height: 0.48        # m. From the CAD model, see src/sentry_link/README.md
       min_obstacle_height: 0.1  # m. Lower things are ground that the robot drives over
       max_obstacle_height: 0.8  # m. The robot passes under higher things
       max_ramp_deg: 15.0        # degrees. Flat surfaces up to this slope are ground. 0 makes every ramp an obstacle

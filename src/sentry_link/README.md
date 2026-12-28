@@ -20,8 +20,8 @@ ros2 launch sentry_link sentry_link.launch.py allow_motion_output:=true   # can 
 ros2 topic echo /chassis/link_status
 ```
 
-`config/sentry_link.yaml` holds the other parameters. Measure the LiDAR's mounting and fill it in
-there first.
+`config/sentry_link.yaml` holds the other parameters. The LiDAR's mounting there comes from
+the CAD model, see [LiDAR mounting](#lidar-mounting).
 
 Without a robot, run the fake board in one terminal and the nodes in another. It drives an ideal
 chassis with the commands it receives. `--gimbal-rate` turns its gimbal, and `--in-battle` makes it
@@ -91,3 +91,23 @@ fields. The node accepts USB protocol 4.x (`bcdDevice`) and navigation protocol 
 
 Nothing here has run with the real board: USB, clock sync accuracy, and the signs of the yaw and wheel
 velocities all need a check on the robot.
+
+## LiDAR mounting
+
+From `sentry_urdf_final/robot.urdf` (SHA-256 `9649bace...`) and its meshes. The URDF's `lidar_joint` is
+not the LiDAR's position: the meshes hold it. In gimbal axes, from the yaw axis at ground level:
+
+| | x forward | y left | z up |
+|---|---|---|---|
+| Point cloud origin | 0.080 | 0.111 | 0.478 |
+| IMU (`imu_in_gimbal`) | 0.091 | 0.088 | 0.522 |
+
+- The ground is the lowest point of the wheels, 0.109 m under the URDF's origin.
+- The model's gimbal is turned: the barrel points to 194.4 degrees. Its LiDAR hangs upside down with
+  the cable connector at the back. Livox's X axis points away from the connector, so along the barrel.
+- The cloud origin is 47.0 mm from the mounting face, and the IMU is at (11.0, 23.29, -44.12) mm in the
+  cloud's axes (Mid-360 user manual, 2024).
+- The yaw axis is at the chassis centre to within 0.1 mm.
+
+Check on the robot: the connector points backwards, the mounting face is 0.525 m above the ground, and
+the LiDAR is on the barrel's left. The suspension can change the height.
