@@ -1005,7 +1005,7 @@ void ProbMap::prepareSlopeQueryStructure(const PointCloud& input_cloud, const Ve
     slope_support_cloud_->is_dense = true;
 
     if (!slope_kdtree_) {
-        slope_kdtree_.reset(new pcl::KdTreeFLANN<PclPoint>());
+        slope_kdtree_.reset(new pcl::KdTreeFLANN<PclPoint>(false));  // nothing needs the neighbours in order
     }
     slope_kdtree_->setInputCloud(slope_support_cloud_);
     slope_neighbor_indices_.clear();

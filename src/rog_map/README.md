@@ -1,8 +1,8 @@
 # RogMap_2D
 
 > Copied from HKU's `RogMap_2D`, branch `main`, commit `2c25731`. Changes here: `backward.hpp` and
-> `libdw` are gone. Loading a PCD file is gone, because `pcl_io` pulls in VTK and Qt. CMake exports
-> the library, and `rog_map::Config` also accepts parameters held in memory. `nav_planner` links the library; nothing here needs to run on its own.
+> `libdw` are gone. Loading a PCD file is gone, because `pcl_io` pulls in VTK and Qt. The slope
+> filter no longer sorts the neighbours of each point. CMake exports the library, and `rog_map::Config` also accepts parameters held in memory. `nav_planner` links the library; nothing here needs to run on its own.
 
 面向地面机器人的 ROG-Map 局部地图包。
 
