@@ -9,7 +9,9 @@ import tempfile
 
 from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
-from launch.actions import DeclareLaunchArgument, ExecuteProcess, IncludeLaunchDescription, OpaqueFunction
+from launch.actions import (DeclareLaunchArgument, ExecuteProcess, IncludeLaunchDescription, OpaqueFunction,
+                            RegisterEventHandler)
+from launch.event_handlers import OnProcessExit
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import Node
@@ -66,12 +68,17 @@ def start(context):
         frame = [Node(package='tf2_ros', executable='static_transform_publisher',
                       arguments=['--frame-id', 'map', '--child-frame-id', 'odom'])]
 
+    wait = Node(package='nav_bringup', executable='wait_for_lidar', output='screen')
+    trilio = include('trilio_ros', 'trilio.launch.py', config=str(trilio_config))
+
     bags = Path(value('record_dir')).expanduser()
     bags.mkdir(parents=True, exist_ok=True)
     bag = bags / f'{datetime.now():%Y%m%d_%H%M%S}_{mode}'
     return [
         livox_driver(value('lidar_ip'), value('host_ip')),
-        include('trilio_ros', 'trilio.launch.py', config=str(trilio_config)),
+        wait,
+        RegisterEventHandler(OnProcessExit(
+            target_action=wait, on_exit=lambda event, _: [trilio] if event.returncode == 0 else [])),
         include('sentry_link', 'sentry_link.launch.py', allow_motion_output=value('motion')),
         map_server(yaml_path),
         *frame,

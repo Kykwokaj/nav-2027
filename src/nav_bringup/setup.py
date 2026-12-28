@@ -24,5 +24,6 @@ setup(
         f'sim_robot = {name}.sim_robot:main',
         f'goal_tour = {name}.goal_tour:main',
         f'preflight = {name}.preflight:main',
+        f'wait_for_lidar = {name}.wait_for_lidar:main',
     ]},
 )

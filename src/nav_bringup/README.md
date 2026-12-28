@@ -49,15 +49,17 @@ Maps: `test` is drawn by `scripts/make_test_map.py`. `innowing` is last season's
 
 ## Robot
 
-Source TriLIO too: `source localization/.trilio/install/setup.bash`.
+`robot.sh` in the repo's root runs `ros2` with everything sourced, from any directory. With launch arguments
+it starts this launch file, with Foxglove.
 
 ```sh
-ros2 launch nav_bringup robot.launch.py mode:=mapping
-ros2 launch nav_bringup robot.launch.py mode:=match                 # localization/maps/arena.yaml
-ros2 run nav_bringup preflight                                      # in a second terminal
-ros2 launch nav_bringup robot.launch.py mode:=match motion:=true
+./robot.sh mode:=mapping
+./robot.sh mode:=match                      # localization/maps/arena.yaml
+./robot.sh run nav_bringup preflight        # in a second terminal
+./robot.sh mode:=match motion:=true
 ```
 
+- Keep the robot still until TriLIO tracks. It starts once the LiDAR has streamed for 5 s without a gap.
 - The chassis stays still without `motion:=true`.
 - Goals work in `mapping` too, within 15 m of the start. The map is empty there, so the robot avoids only
   what the LiDAR sees now.
