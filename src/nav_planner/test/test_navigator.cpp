@@ -156,7 +156,7 @@ TEST(Navigator, DrivesRoundAWallToTheGoal) {
   }
   EXPECT_EQ(step.status, Status::kArrived);
   for (int i = 0; i < 20; ++i) chassis.drive(navigator.step(chassis.position, chassis.velocity, time += kPeriod).velocity);
-  EXPECT_LT((chassis.position - goal).norm(), 0.25);
+  EXPECT_LT((chassis.position - goal).norm(), 0.1);
   EXPECT_LT(chassis.velocity.norm(), 1e-3);
   EXPECT_GT(top_speed, 1.3);
   EXPECT_GE(closest, 0.35);
@@ -270,7 +270,7 @@ TEST(Navigator, ParametersChangeWhileDriving) {
   EXPECT_LE(drive(1.0), 0.4 + 1e-9);
 }
 
-// The goal is 0.05 m too close to a wall. The robot stops where it may, within the tolerance.
+// The goal is 0.05 m too close to a wall. The robot stops at the nearest allowed place.
 TEST(Navigator, GoalJustInsideInflation) {
   const Room room(6, 6);
   Navigator navigator(params());
@@ -294,8 +294,8 @@ TEST(Navigator, ArrivalToleranceIsACircle) {
   Navigator navigator(params());
   navigator.setMap(room.info, room.cells);
   navigator.setGoal({3, 3});
-  EXPECT_EQ(navigator.step({3.2, 3.2}, {0, 0}, 0).status, Status::kDriving);  // was inside the old box
-  EXPECT_EQ(navigator.step({3.2, 3.1}, {0, 0}, 1).status, Status::kArrived);
+  EXPECT_EQ(navigator.step({3.08, 3.08}, {0, 0}, 0).status, Status::kDriving);  // inside a square, not the circle
+  EXPECT_EQ(navigator.step({3.08, 3.04}, {0, 0}, 1).status, Status::kArrived);
   EXPECT_EQ(navigator.step({3.5, 3.5}, {0, 0}, 2).status, Status::kArrived);
   navigator.setGoal({3, 3});
   EXPECT_EQ(navigator.step({3.5, 3.5}, {0, 0}, 3).status, Status::kDriving);

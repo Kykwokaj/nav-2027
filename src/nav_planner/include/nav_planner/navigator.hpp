@@ -18,8 +18,8 @@ struct Params {
   double max_acceleration = 5.0;
   double braking_deceleration = 2.0;
   double latency = 0.2;
-  double slow_down_distance = 2.0;
-  double arrival_tolerance = 0.25;
+  double slow_down_distance = 1.0;
+  double arrival_tolerance = 0.1;
   VelocityPid::Gains velocity;
 };
 
@@ -28,7 +28,7 @@ enum class Status {
   kDriving,
   kArrived,
   kOffMap,       // the robot is outside the map
-  kGoalBlocked,  // no allowed place is within the arrival tolerance of the goal
+  kGoalBlocked,  // no allowed place is near the goal
   kUnreachable,
   kBoxedIn,      // the robot is too close to an obstacle, and no way out leads to the goal
 };
@@ -78,8 +78,7 @@ class Navigator {
   float clearanceAt(const Eigen::Vector2d& p) const;
   /// The least clearance the robot may have: its radius, or less while it is getting out.
   double requiredClearance(double here) const;
-  /// Keep target_ allowed. The goal may be too close to an obstacle, but then any allowed place that
-  /// counts as arrived will do.
+  /// Keep target_ allowed: the goal, or the nearest allowed place if the goal is too close to an obstacle.
   bool chooseTarget();
   bool plan(Cell start, double required, std::vector<Cell>& path);
   double freeDistance(const Eigen::Vector2d& from, const Eigen::Vector2d& direction, double length,

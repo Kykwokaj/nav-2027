@@ -22,9 +22,8 @@ ones to the file. `control_rate` and `rog_map.*` refuse a change and need a rest
   further out, it costs up to 11 times as much as free ground.
 - If the robot itself is closer than that, it may move only where its clearance does not drop, until
   it is out.
-- If the goal is closer than that, the robot goes to the nearest allowed place within
-  `arrival_tolerance`. If there is none, or no path, it stops, logs why every 5 s, and goes on when
-  the way opens.
+- If the goal is closer than that, the robot goes to the nearest allowed place within 0.25 m of it. If
+  there is none, or no path, it stops, logs why every 5 s, and goes on when the way opens.
 - The command never exceeds the speed from which the robot can stop before the next forbidden cell,
   given `latency` and `braking_deceleration`.
 - The robot stops when `/chassis/odometry` or the cloud is older than `input_timeout`. It publishes

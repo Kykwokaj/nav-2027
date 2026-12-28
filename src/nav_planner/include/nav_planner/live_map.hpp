@@ -16,7 +16,7 @@ class LiveMap : private rog_map::ROGMap {
  public:
   struct Params {
     double lidar_height = 0.5;
-    double min_obstacle_height = 0.1;
+    double min_obstacle_height = 0.15;
     double max_obstacle_height = 0.8;
     double max_ramp_deg = 15.0;
     double forget_after = 5.0;

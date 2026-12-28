@@ -9,11 +9,11 @@ nav_planner:
     max_acceleration: 5.0       # m/s^2, how fast the command may change
     braking_deceleration: 2.0   # m/s^2 the chassis reaches for certain when it brakes. Measure it, and err low
     latency: 0.2                # s from an obstacle appearing to the wheels braking
-    slow_down_distance: 2.0     # m from the goal where the robot starts to slow down, to a fifth of max_speed
-    arrival_tolerance: 0.25     # m from the goal that counts as arrived. A goal too close to an obstacle moves by up to this
+    slow_down_distance: 1.0     # m from the goal where the robot starts to slow down, to a fifth of max_speed
+    arrival_tolerance: 0.1      # m from the goal that counts as arrived
     velocity_kp: 0.8            # m/s of command per m/s of speed error
     velocity_ki: 0.5            # the same, per second that the error lasts
-    velocity_kd: 0.2            # the same, per m/s^2 of change in the error
+    velocity_kd: 0.0            # the same, per m/s^2 of change in the error. Above 0 the command jumps at every step
 
     # Timing
     control_rate: 20.0          # Hz
@@ -22,7 +22,7 @@ nav_planner:
     # Live obstacles. Heights are above the ground under base_link
     rog_map:
       lidar_height: 0.48        # m. From the CAD model, see src/sentry_link/README.md
-      min_obstacle_height: 0.1  # m. Lower things are ground that the robot drives over
+      min_obstacle_height: 0.15 # m. Lower things count as ground. At 0.10 stray returns near the robot stopped it
       max_obstacle_height: 0.8  # m. The robot passes under higher things
       max_ramp_deg: 15.0        # degrees. Flat surfaces up to this slope are ground. 0 makes every ramp an obstacle
       forget_after: 5.0         # s. An obstacle that no return confirms for this long is gone. The gimbal blocks the

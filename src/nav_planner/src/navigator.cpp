@@ -21,6 +21,8 @@ constexpr double kCostDeadband = 1.0;
 constexpr double kLookahead = 0.3;  // m
 // Speed on arrival as a part of max_speed.
 constexpr double kArrivalSpeed = 0.2;
+// A goal too close to an obstacle moves to the nearest allowed place, by up to this.
+constexpr double kGoalShift = 0.25;  // m
 // How far to look for a way out when the robot stands too close to an obstacle.
 constexpr double kWayOut = 1.5;  // m
 
@@ -79,9 +81,9 @@ void Navigator::setGoal(const Eigen::Vector2d& goal) {
 
 bool Navigator::chooseTarget() {
   if (clearanceAt(target_) >= params_.robot_radius) return true;
-  const int reach = static_cast<int>(params_.arrival_tolerance / info().resolution) + 1;
+  const int reach = static_cast<int>(kGoalShift / info().resolution) + 1;
   const Cell middle = info().cellAt(*goal_);
-  double nearest = params_.arrival_tolerance;
+  double nearest = kGoalShift;
   std::optional<Cell> best;
   for (int dy = -reach; dy <= reach; ++dy) {
     for (int dx = -reach; dx <= reach; ++dx) {
@@ -242,7 +244,7 @@ Navigator::Step Navigator::step(const Eigen::Vector2d& position, const Eigen::Ve
     return result;
   };
   if (!map_ || !goal_) return stopped(Status::kIdle);
-  const double to_goal = (*goal_ - position).norm();
+  const double to_goal = (target_ - position).norm();
   if (arrived_ || to_goal < params_.arrival_tolerance) {
     arrived_ = true;
     return stopped(Status::kArrived);
