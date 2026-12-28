@@ -1,0 +1,10 @@
+# Start sim.launch.py with its defaults: map:=test start:="1.5 1.5 0".
+timeout: 30.0       # s per goal
+tolerance: 0.25     # m, final error allowed
+goals:              # x, y in the map frame
+- [4.7, 1.5]        # round the stub wall
+- [10.0, 4.0]       # through the 1.0 m gap and past the pillar
+- [10.5, 1.2]
+- [1.5, 6.5]        # back through the gap
+- [1.5, 1.5]
+cut: [send_odometry, send_cloud]     # simulation only: the robot must stop without these

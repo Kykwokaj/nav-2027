@@ -1,0 +1,8 @@
+# Start with map:=innowing start:="-1.1 0.2 0".
+timeout: 40.0
+tolerance: 0.25
+goals:
+- [-6.2, 7.9]       # end of the long corridor
+- [-7.1, -4.2]      # the junction on the left
+- [1.4, -2.4]
+- [-1.1, 0.2]

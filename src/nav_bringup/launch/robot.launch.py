@@ -1,0 +1,98 @@
+"""Everything on the robot. The chassis does not move without motion:=true.
+
+ros2 launch nav_bringup robot.launch.py mode:=mapping
+ros2 launch nav_bringup robot.launch.py mode:=match map:=localization/maps/arena.yaml motion:=true
+"""
+from datetime import datetime
+import os
+from pathlib import Path
+import tempfile
+
+from ament_index_python.packages import get_package_share_directory
+from launch import LaunchDescription
+from launch.actions import DeclareLaunchArgument, ExecuteProcess, IncludeLaunchDescription, OpaqueFunction
+from launch.launch_description_sources import PythonLaunchDescriptionSource
+from launch.substitutions import LaunchConfiguration
+from launch_ros.actions import Node
+
+from nav_bringup.launch_parts import map_server, nav_planner
+
+# Raw sensor data, so that a run can be replayed through a changed TriLIO or planner. The registered
+# cloud is left out: TriLIO makes it again from the raw data.
+RECORDED = [
+    '/livox/lidar', '/livox/imu', '/gimbal/imu', '/gimbal/joint_states', '/chassis/wheel_velocity',
+    '/chassis/link_status', '/trilio/odometry', '/trilio/odometry/corrected', '/trilio/localization/status',
+    '/trilio/localization/pose', '/chassis/odometry', '/diagnostics', '/tf', '/tf_static', '/map', '/goal_pose',
+    '/cmd_vel', '/nav/path', '/nav/arrived', '/rosout',
+]
+
+
+def include(package, name, **arguments):
+    path = Path(get_package_share_directory(package)) / 'launch' / name
+    return IncludeLaunchDescription(PythonLaunchDescriptionSource(str(path)), launch_arguments=arguments.items())
+
+
+def livox_driver(lidar_ip, host_ip):
+    template = Path(get_package_share_directory('nav_bringup')) / 'config/mid360.json'
+    with tempfile.NamedTemporaryFile('w', prefix='mid360_', suffix='.json', delete=False) as config:
+        config.write(template.read_text().replace('LIDAR_IP', lidar_ip).replace('HOST_IP', host_ip))
+    return Node(
+        package='livox_ros_driver2', executable='livox_ros_driver2_node', output='screen',
+        parameters=[{
+            'user_config_path': config.name,
+            'xfer_format': 1,           # CustomMsg, which TriLIO reads
+            'publish_freq': 40.0,       # Hz. TriLIO corrects every 25 ms
+            'multi_topic': 0, 'data_src': 0, 'output_data_type': 0, 'frame_id': 'livox_frame',
+        }],
+        sigterm_timeout='2', sigkill_timeout='2')       # the driver ignores SIGINT
+
+
+def start(context):
+    def value(name):
+        return LaunchConfiguration(name).perform(context)
+
+    mode = value('mode')
+    trilio_config = Path(value('localization_dir')).resolve() / f'{mode}.toml'
+    if not trilio_config.is_file():
+        raise RuntimeError(f'no TriLIO configuration at {trilio_config}: run from the repository root, '
+                           'or set localization_dir')
+    if mode == 'match':
+        yaml_path = Path(value('map')).resolve()
+        if not yaml_path.is_file():
+            raise RuntimeError(f'no map at {yaml_path}: make one with localization/make_grid.py')
+        frame = map_server(yaml_path)       # TriLIO publishes map to odom
+    else:
+        frame = Node(package='tf2_ros', executable='static_transform_publisher',
+                     arguments=['--frame-id', 'map', '--child-frame-id', 'odom'])
+
+    bags = Path(value('record_dir')).expanduser()
+    bags.mkdir(parents=True, exist_ok=True)
+    bag = bags / f'{datetime.now():%Y%m%d_%H%M%S}_{mode}'
+    return [
+        livox_driver(value('lidar_ip'), value('host_ip')),
+        include('trilio_ros', 'trilio.launch.py', config=str(trilio_config)),
+        include('sentry_link', 'sentry_link.launch.py', allow_motion_output=value('motion')),
+        frame,
+        nav_planner(),
+        # A new file every minute, so a power cut costs little.
+        ExecuteProcess(cmd=['ros2', 'bag', 'record', '--storage', 'mcap', '--storage-preset-profile', 'zstd_fast',
+                            '--max-bag-duration', '60', '--output', str(bag), '--topics', *RECORDED],
+                       output='screen'),
+    ]
+
+
+def generate_launch_description():
+    root = Path(os.environ.get('PIXI_PROJECT_ROOT', '.'))
+    return LaunchDescription([
+        DeclareLaunchArgument('mode', choices=['mapping', 'match'],
+                              description='mapping records a new map, match localizes in one'),
+        DeclareLaunchArgument('map', default_value=str(root / 'localization/maps/arena.yaml'),
+                              description='obstacle map for match mode. TriLIO\'s own map is named in match.toml'),
+        DeclareLaunchArgument('motion', default_value='false', choices=['true', 'false'],
+                              description='send velocities to the chassis'),
+        DeclareLaunchArgument('lidar_ip', default_value='192.168.1.146'),
+        DeclareLaunchArgument('host_ip', default_value='192.168.1.50', description="this PC's address"),
+        DeclareLaunchArgument('localization_dir', default_value=str(root / 'localization')),
+        DeclareLaunchArgument('record_dir', default_value='~/nav_bags'),
+        OpaqueFunction(function=start),
+    ])
