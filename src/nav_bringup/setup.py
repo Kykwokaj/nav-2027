@@ -11,7 +11,7 @@ setup(
     data_files=[
         ('share/ament_index/resource_index/packages', [f'resource/{name}']),
         (share, ['package.xml']),
-        *((f'{share}/{folder}', glob(f'{folder}/*')) for folder in ('launch', 'config', 'maps', 'tours')),
+        *((f'{share}/{folder}', glob(f'{folder}/*.*')) for folder in ('launch', 'config', 'maps', 'tours')),
     ],
     install_requires=['setuptools'],
     extras_require={'test': ['pytest']},     # makes colcon test run pytest

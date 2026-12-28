@@ -1,5 +1,6 @@
 """Check a running robot.launch.py before driving. It only listens, and prints pass or fail lines."""
 import argparse
+from collections import deque
 import json
 from statistics import median
 import struct
@@ -9,11 +10,14 @@ import time
 from diagnostic_msgs.msg import DiagnosticArray, DiagnosticStatus
 from livox_ros_driver2.msg import CustomMsg
 from nav_msgs.msg import OccupancyGrid, Odometry
+import numpy as np
 import rclpy
 from rclpy.parameter_client import AsyncParameterClient
 from rclpy.qos import DurabilityPolicy, QoSProfile, ReliabilityPolicy
+from rclpy.serialization import deserialize_message
 from rclpy.time import Time
-from sensor_msgs.msg import Imu, JointState
+from sensor_msgs.msg import Imu, JointState, PointCloud2
+from sensor_msgs_py.point_cloud2 import read_points
 from sentry_link_msgs.msg import LinkStatus
 from std_msgs.msg import String
 from tf2_ros import Buffer, TransformListener
@@ -21,6 +25,8 @@ from tf2_ros import Buffer, TransformListener
 LINK_RESULTS = {getattr(LinkStatus, 'RESULT_' + name): name.lower().replace('_', ' ') for name in (
     'EXECUTING', 'NO_CHASSIS_CONTROL', 'ROBOT_DISABLED', 'CHASSIS_BOARD_OFFLINE', 'CHASSIS_FAULT',
     'COMMAND_EXPIRED', 'PROTOCOL_MISMATCH')}
+FIT_DISTANCE = 0.1      # m from a wall that still counts as on it
+MIN_FIT = 0.75
 
 
 def check_rate(count, seconds, nominal):
@@ -61,6 +67,48 @@ def check_localization(status):
     return state == 'Tracking', str(state)
 
 
+def check_fit(points, grid):
+    """Points at wall height (N x 2, map frame) against the walls of the /map grid.
+
+    TriLIO also reports Tracking at a wrong place, for example when the robot started outside
+    start_zone. On the first drive 76 to 95 % fitted at the right place, and at most 72 % at the best
+    wrong place near where it started. In a long corridor a wrong place can fit as well."""
+    if len(points) < 200:
+        return False, 'too few points at wall height'
+    info = grid.info
+    walls = np.array(grid.data, np.int8).reshape(info.height, info.width) >= 65
+    reach = round(FIT_DISTANCE / info.resolution)
+    padded = np.pad(walls, reach)
+    near = np.zeros_like(walls)
+    for dy in range(-reach, reach + 1):
+        for dx in range(-reach, reach + 1):
+            if dx * dx + dy * dy <= reach * reach:
+                near |= padded[reach + dy:, reach + dx:][:info.height, :info.width]
+    cells = np.floor((points - (info.origin.position.x, info.origin.position.y)) / info.resolution).astype(int)
+    cells = cells[((cells >= 0) & (cells < (info.width, info.height))).all(1)]
+    part = near[cells[:, 1], cells[:, 0]].sum() / len(points)
+    return bool(part >= MIN_FIT), f'{part:.0%} of the points at wall height are on a wall, needs {MIN_FIT:.0%}' + (
+        '' if part >= MIN_FIT else '. Check the scan against the map in Foxglove. Did the robot start inside start_zone?')
+
+
+def wall_points(clouds, buffer):
+    """The points of the clouds 0.2 to 0.6 m above the ground, as x and y in the map frame."""
+    ground = buffer.lookup_transform('map', 'base_link', Time()).transform.translation.z
+    points = []
+    for cloud in clouds:
+        transform = buffer.lookup_transform('map', cloud.header.frame_id, Time()).transform
+        x, y, z, w = (getattr(transform.rotation, k) for k in 'xyzw')
+        rotation = np.array([[1 - 2 * (y * y + z * z), 2 * (x * y - z * w), 2 * (x * z + y * w)],
+                             [2 * (x * y + z * w), 1 - 2 * (x * x + z * z), 2 * (y * z - x * w)],
+                             [2 * (x * z - y * w), 2 * (y * z + x * w), 1 - 2 * (x * x + y * y)]])
+        read = read_points(cloud, ('x', 'y', 'z'), skip_nans=True)
+        shift = [getattr(transform.translation, k) for k in 'xyz']
+        points.append(np.stack([read[k] for k in 'xyz'], 1) @ rotation.T + shift)
+    points = np.concatenate(points) if points else np.empty((0, 3))
+    height = points[:, 2] - ground
+    return points[(height > 0.2) & (height < 0.6), :2]
+
+
 def check_link(status):
     if status is None:
         return False, 'nothing on /chassis/link_status'
@@ -83,7 +131,7 @@ def main():
     node = rclpy.create_node('preflight')
     now = lambda: node.get_clock().now().nanoseconds
     delays = {name: [] for name in ('lidar', 'imu', 'yaw', 'odometry')}
-    levels, latest = [], {}
+    levels, latest, clouds = [], {}, deque(maxlen=40)
 
     def delay_of(name):
         return lambda message: delays[name].append(
@@ -108,6 +156,8 @@ def main():
     node.create_subscription(LinkStatus, '/chassis/link_status', lambda m: latest.update(link=m), listen)
     node.create_subscription(String, '/trilio/localization/status', lambda m: latest.update(localization=m.data), 10)
     node.create_subscription(OccupancyGrid, '/map', lambda m: latest.update(map=m), latched)
+    if not args.mapping:
+        node.create_subscription(PointCloud2, '/trilio/cloud_registered', clouds.append, listen, raw=True)
     buffer = Buffer()
     odometry = AsyncParameterClient(node, 'chassis_odometry')
     listener = TransformListener(buffer, node)      # noqa: F841, it must stay alive
@@ -145,6 +195,9 @@ def main():
             results.append(('Localization', check_localization(latest.get('localization'))))
         placed = buffer.can_transform('map', 'base_link', Time())
         results.append(('Position in the map', (placed, 'map to base_link ' + ('known' if placed else 'missing'))))
+        if not args.mapping and placed and grid:
+            read = [deserialize_message(cloud, PointCloud2) for cloud in clouds]
+            results.append(('Scan on the map', check_fit(wall_points(read, buffer), grid)))
     except KeyboardInterrupt:
         return 1
     finally:

@@ -55,8 +55,11 @@ above that floor is an obstacle, so ramps and platforms are too. Clean the PGM i
 
 3. Wait for `Tracking` in `/trilio/localization/status`. `map → odom` appears then, not before.
 
-Keep the box small, about 2 x 2 m. If the robot starts from the other end of the arena, change `start_zone`. A wrong box can prevent
-localization. `/trilio/localization/pose` gives the IMU's pose in the map once it is tracking.
+Keep the box small, about 2 x 2 m. If the robot starts from the other end of the arena, change
+`start_zone`. **If the robot starts outside the box, TriLIO may not localize, or may report `Tracking` at a
+wrong place.** That happened in a replay of 2026-12-28, 1.9 m off after 20 s. `preflight` compares the scan
+with the walls of the map to catch it. `/trilio/localization/pose` gives the IMU's pose in the map once it
+is tracking.
 
 ## Upside-down mounting
 

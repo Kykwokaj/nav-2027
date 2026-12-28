@@ -68,7 +68,8 @@ it starts this launch file, with Foxglove.
   `ros2 launch` process only. SIGTERM can leave nodes running.
 - `foxglove:=true` adds the [operator view](../../foxglove/README.md).
 - `preflight` only listens. It prints pass or fail lines and exits non-zero on a failure. Use
-  `--mapping` when there is no prior map.
+  `--mapping` when there is no prior map. `Scan on the map` fails when the walls that the LiDAR sees are not
+  where the map has them. In a long corridor a wrong place can pass, so look at Foxglove too.
 - Every run is recorded to `~/nav_bags` as MCAP. Change it with `record_dir:=`.
 - The LiDAR is `192.168.1.107` and the PC's port `192.168.1.50`. Change them with `lidar_ip:=` and
   `host_ip:=`. The ports are in `config/mid360.json`.
