@@ -138,7 +138,9 @@ def main():
         # Then lose each input on the way to a goal. The robot must stop, and go on when it returns.
         for name, goal in zip(tour.get('cut', ()), tour['goals']):
             stopped, what = node.cut(goal, name)
-            reached = node.spin(timeout, lambda: node.arrived) and node.distance(goal) <= tolerance
+            arrived = node.spin(timeout, lambda: node.arrived)
+            node.spin(SETTLE)
+            reached = arrived and node.distance(goal) <= tolerance
             passed = stopped and reached and not node.collisions
             failed += not passed
             print(f'without {name[len("send_"):]}: {what}, then {"reached" if reached else "MISSED"} the goal, '
