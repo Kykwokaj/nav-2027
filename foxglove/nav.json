@@ -1,0 +1,377 @@
+{
+  "configById": {
+    "Tab!views": {
+      "activeTabIdx": 0,
+      "tabs": [
+        {
+          "title": "Drive",
+          "layout": {
+            "direction": "row",
+            "splitPercentage": 78,
+            "first": "3D!drive",
+            "second": {
+              "direction": "column",
+              "splitPercentage": 20,
+              "first": "Indicator!arrived",
+              "second": {
+                "direction": "column",
+                "splitPercentage": 25,
+                "first": "Indicator!link",
+                "second": "RosOut!why"
+              }
+            }
+          }
+        },
+        {
+          "title": "Tune",
+          "layout": {
+            "direction": "row",
+            "splitPercentage": 60,
+            "first": {
+              "direction": "column",
+              "splitPercentage": 34,
+              "first": "Plot!vx",
+              "second": {
+                "direction": "column",
+                "splitPercentage": 50,
+                "first": "Plot!vy",
+                "second": "Plot!error"
+              }
+            },
+            "second": "Parameters!planner"
+          }
+        }
+      ]
+    },
+    "3D!drive": {
+      "foxglovePanelTitle": "Map",
+      "followTf": "map",
+      "followMode": "follow-none",
+      "cameraState": {
+        "perspective": false,
+        "distance": 14,
+        "phi": 0,
+        "thetaOffset": 0,
+        "targetOffset": [
+          6,
+          4,
+          0
+        ],
+        "target": [
+          0,
+          0,
+          0
+        ],
+        "targetOrientation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "fovy": 45,
+        "near": 0.5,
+        "far": 5000
+      },
+      "scene": {
+        "enableStats": false,
+        "transforms": {
+          "showLabel": false,
+          "axisScale": 5,
+          "lineWidth": 0
+        }
+      },
+      "transforms": {
+        "frame:map": {
+          "visible": false
+        },
+        "frame:odom": {
+          "visible": false
+        },
+        "frame:trilio_imu": {
+          "visible": false
+        },
+        "frame:base_link": {
+          "visible": true
+        }
+      },
+      "topics": {
+        "/map": {
+          "visible": true,
+          "colorMode": "custom",
+          "minColor": "#ffffff00",
+          "maxColor": "#20242aff",
+          "unknownColor": "#8a919966",
+          "invalidColor": "#ff00ffff",
+          "frameLocked": true
+        },
+        "/nav/costmap": {
+          "visible": true,
+          "colorMode": "custom",
+          "minColor": "#e0455000",
+          "maxColor": "#e0455080",
+          "unknownColor": "#00000000",
+          "invalidColor": "#00000000",
+          "frameLocked": true
+        },
+        "/trilio/cloud_registered_throttle": {
+          "visible": true,
+          "colorField": "z",
+          "colorMode": "gradient",
+          "gradient": [
+            "#8a919930",
+            "#e8590cff"
+          ],
+          "minValue": -0.45,
+          "maxValue": 0.0,
+          "pointSize": 3,
+          "decayTime": 1
+        },
+        "/nav/path": {
+          "visible": true,
+          "type": "line",
+          "lineWidth": 0.08,
+          "gradient": [
+            "#35c2ffff",
+            "#35c2ffff"
+          ]
+        },
+        "/goal_pose": {
+          "visible": true,
+          "type": "arrow",
+          "color": "#f5774dff",
+          "arrowScale": [
+            0.7,
+            0.15,
+            0.15
+          ]
+        },
+        "/chassis/odometry": {
+          "visible": false
+        },
+        "/trilio/localization/pose": {
+          "visible": false
+        }
+      },
+      "layers": {},
+      "publish": {
+        "type": "pose",
+        "poseTopic": "/goal_pose",
+        "pointTopic": "/clicked_point",
+        "poseEstimateTopic": "/initialpose",
+        "poseEstimateXDeviation": 0.5,
+        "poseEstimateYDeviation": 0.5,
+        "poseEstimateThetaDeviation": 0.26179939
+      },
+      "imageMode": {}
+    },
+    "Indicator!arrived": {
+      "foxglovePanelTitle": "Goal",
+      "path": "/nav/arrived.data",
+      "style": "background",
+      "fontSize": 18,
+      "fallbackColor": "#6b6b6b",
+      "fallbackLabel": "No planner",
+      "rules": [
+        {
+          "operator": "=",
+          "rawValue": "true",
+          "color": "#2e9e4f",
+          "label": "Arrived"
+        },
+        {
+          "operator": "=",
+          "rawValue": "false",
+          "color": "#2f6fb5",
+          "label": "Not arrived"
+        }
+      ]
+    },
+    "Indicator!link": {
+      "foxglovePanelTitle": "Chassis",
+      "path": "/studio_script/link.state",
+      "style": "background",
+      "fontSize": 18,
+      "fallbackColor": "#6b6b6b",
+      "fallbackLabel": "No link",
+      "rules": [
+        {
+          "operator": "=",
+          "rawValue": "driving",
+          "color": "#2e9e4f",
+          "label": "Navigation"
+        },
+        {
+          "operator": "=",
+          "rawValue": "remote_not_in_nav",
+          "color": "#d98e04",
+          "label": "Remote has control"
+        },
+        {
+          "operator": "=",
+          "rawValue": "disabled",
+          "color": "#d98e04",
+          "label": "Robot disabled"
+        },
+        {
+          "operator": "=",
+          "rawValue": "no_command",
+          "color": "#d98e04",
+          "label": "No command"
+        },
+        {
+          "operator": "=",
+          "rawValue": "no_answer",
+          "color": "#d98e04",
+          "label": "No answer"
+        },
+        {
+          "operator": "=",
+          "rawValue": "disconnected",
+          "color": "#d64541",
+          "label": "Disconnected"
+        },
+        {
+          "operator": "=",
+          "rawValue": "board_offline",
+          "color": "#d64541",
+          "label": "Board offline"
+        },
+        {
+          "operator": "=",
+          "rawValue": "fault",
+          "color": "#d64541",
+          "label": "Chassis fault"
+        },
+        {
+          "operator": "=",
+          "rawValue": "wrong_protocol",
+          "color": "#d64541",
+          "label": "Wrong protocol"
+        },
+        {
+          "operator": "=",
+          "rawValue": "unknown",
+          "color": "#d64541",
+          "label": "Unknown"
+        }
+      ]
+    },
+    "RosOut!why": {
+      "foxglovePanelTitle": "Warnings",
+      "searchTerms": [],
+      "minLogLevel": 3,
+      "topicToRender": "/rosout",
+      "nameFilter": {
+        "foxglove_bridge": {
+          "visible": false
+        }
+      }
+    },
+    "Plot!vx": {
+      "foxglovePanelTitle": "Forward (m/s)",
+      "paths": [
+        {
+          "value": "/cmd_vel.twist.linear.x",
+          "enabled": true,
+          "timestampMethod": "receiveTime",
+          "label": "commanded",
+          "color": "#f5774d"
+        },
+        {
+          "value": "/chassis/odometry.twist.twist.linear.x",
+          "enabled": true,
+          "timestampMethod": "receiveTime",
+          "label": "measured",
+          "color": "#4e98e2"
+        }
+      ],
+      "showLegend": true,
+      "legendDisplay": "floating",
+      "showPlotValuesInLegend": true,
+      "showXAxisLabels": true,
+      "showYAxisLabels": true,
+      "isSynced": true,
+      "xAxisVal": "timestamp",
+      "followingViewWidth": 15,
+      "sidebarDimension": 240,
+      "timeWindowMode": "sliding"
+    },
+    "Plot!vy": {
+      "foxglovePanelTitle": "Left (m/s)",
+      "paths": [
+        {
+          "value": "/cmd_vel.twist.linear.y",
+          "enabled": true,
+          "timestampMethod": "receiveTime",
+          "label": "commanded",
+          "color": "#f5774d"
+        },
+        {
+          "value": "/chassis/odometry.twist.twist.linear.y",
+          "enabled": true,
+          "timestampMethod": "receiveTime",
+          "label": "measured",
+          "color": "#4e98e2"
+        }
+      ],
+      "showLegend": true,
+      "legendDisplay": "floating",
+      "showPlotValuesInLegend": true,
+      "showXAxisLabels": true,
+      "showYAxisLabels": true,
+      "isSynced": true,
+      "xAxisVal": "timestamp",
+      "followingViewWidth": 15,
+      "sidebarDimension": 240,
+      "timeWindowMode": "sliding"
+    },
+    "Plot!error": {
+      "foxglovePanelTitle": "Velocity error (m/s)",
+      "paths": [
+        {
+          "value": "/studio_script/velocity_error.x",
+          "enabled": true,
+          "timestampMethod": "receiveTime",
+          "label": "forward",
+          "color": "#e0b84c"
+        },
+        {
+          "value": "/studio_script/velocity_error.y",
+          "enabled": true,
+          "timestampMethod": "receiveTime",
+          "label": "left",
+          "color": "#a17be0"
+        }
+      ],
+      "showLegend": true,
+      "legendDisplay": "floating",
+      "showPlotValuesInLegend": true,
+      "showXAxisLabels": true,
+      "showYAxisLabels": true,
+      "isSynced": true,
+      "xAxisVal": "timestamp",
+      "followingViewWidth": 15,
+      "sidebarDimension": 240,
+      "timeWindowMode": "sliding"
+    },
+    "Parameters!planner": {
+      "foxglovePanelTitle": "Planner",
+      "title": "Planner"
+    }
+  },
+  "globalVariables": {},
+  "userNodes": {
+    "link": {
+      "name": "link",
+      "sourceCode": "// One word for the link tile. The board's answer means nothing until ack_received.\nimport { Input } from \"./types\";\n\nexport const inputs = [\"/chassis/link_status\"];\nexport const output = \"/studio_script/link\";\n\nconst RESULTS = [\"driving\", \"remote_not_in_nav\", \"disabled\", \"board_offline\", \"fault\", \"no_command\", \"wrong_protocol\"];\n\nexport default function script(event: Input<\"/chassis/link_status\">): { state: string } {\n  const m = event.message;\n  if (!m.connected) return { state: \"disconnected\" };\n  if (!m.ack_received) return { state: \"no_answer\" };\n  return { state: RESULTS[m.result] ?? \"unknown\" };\n}\n"
+    },
+    "velocity_error": {
+      "name": "velocity_error",
+      "sourceCode": "// Commanded minus measured velocity. Both are in base_link.\nimport { Input } from \"./types\";\n\nexport const inputs = [\"/cmd_vel\", \"/chassis/odometry\"];\nexport const output = \"/studio_script/velocity_error\";\n\nlet command: { x: number; y: number } | undefined;\n\nexport default function script(event: Input<\"/cmd_vel\"> | Input<\"/chassis/odometry\">): { x: number; y: number } | undefined {\n  if (event.topic === \"/cmd_vel\") {\n    const v = event.message.twist.linear;\n    command = { x: v.x, y: v.y };\n    return undefined;\n  }\n  if (command == undefined) return undefined;\n  const v = event.message.twist.twist.linear;\n  return { x: command.x - v.x, y: command.y - v.y };\n}\n"
+    }
+  },
+  "playbackConfig": {
+    "speed": 1
+  },
+  "layout": "Tab!views"
+}
