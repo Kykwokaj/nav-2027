@@ -6,7 +6,7 @@ commands from the repository root inside `pixi shell`, after `source install/set
 ## Simulation
 
 ```sh
-ros2 launch nav_bringup sim.launch.py foxglove:=true     # Foxglove: ws://localhost:8765
+ros2 launch nav_bringup sim.launch.py foxglove:=true     # Foxglove: ws://localhost:8766
 ros2 run nav_bringup goal_tour src/nav_bringup/tours/test.yaml
 ```
 
@@ -62,6 +62,7 @@ ros2 launch nav_bringup robot.launch.py mode:=match motion:=true
 - Stop with one Ctrl-C and wait. A second one skips TriLIO's last map save. Without a terminal, run
   `ros2 service call /trilio/save_map std_srvs/srv/Trigger` first, then send SIGINT once, to the
   `ros2 launch` process only. SIGTERM can leave nodes running.
+- `foxglove:=true` adds the [operator view](../../foxglove/README.md).
 - `preflight` only listens. It prints pass or fail lines and exits non-zero on a failure. Use
   `--mapping` when there is no prior map.
 - Every run is recorded to `~/nav_bags` as MCAP. Change it with `record_dir:=`.

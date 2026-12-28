@@ -31,6 +31,8 @@ from the Layouts menu.
 ros2 launch foxglove/bridge.launch.py
 ```
 
+Or add `foxglove:=true` to `sim.launch.py` or `robot.launch.py`.
+
 In Foxglove, choose Open connection, Foxglove WebSocket, `ws://<robot>:8766`. vision-2027 uses 8765.
 Source the workspace before launching, or `/chassis/link_status` has no message type.
 
@@ -47,8 +49,8 @@ Source the workspace before launching, or `/chassis/link_status` has no message 
 
 ## Open a recording
 
-Choose Open local file and pick the `.mcap`. The same layout works. `robot.launch.py` does not record
-`/nav/costmap` or `/trilio/cloud_registered_throttle`, so its recordings show neither.
+Choose Open local file and pick the `.mcap`. The same layout works. A recording from
+`robot.launch.py` has the cloud only if it ran with `foxglove:=true`.
 `/livox/lidar` is a `livox_ros_driver2/CustomMsg`, which Foxglove cannot draw.
 
 ## Safety
@@ -98,8 +100,8 @@ At 8 Mbit/s the view was about 1 s late.
 - Foxglove needs an account (below). RViz2 does not.
 - Foxglove's documentation does not mention interactive markers. Not tested; nothing here uses them.
 - Topics pass through the bridge, so only those in `bridge.yaml` are visible.
-- A tile keeps its last value when its topic goes quiet. `/nav/arrived` stayed green after the planner
-  had stopped for missing odometry. Look at Warnings too.
+- A tile keeps its last value when its topic goes quiet, as when the planner itself dies. Look at
+  Warnings too.
 - The layout has no robot model or outline, because nothing publishes one.
 
 ### Pose estimate
@@ -115,9 +117,8 @@ affected.
 
 ### Live parameters
 
-`nav_planner` accepts a new value but reads its parameters only at start. With `max_speed` set to 0.4
-the simulated robot still drove at 1.5 m/s. Until that changes, put the value in `nav_planner.yaml`
-and restart.
+`nav_planner` applies a new value at its next control step. It refuses `control_rate` and `rog_map.*`,
+which need a restart. Nothing is saved: copy good values to `nav_planner.yaml`.
 
 ### Account and internet
 

@@ -4,7 +4,6 @@ ros2 launch nav_bringup robot.launch.py mode:=mapping
 ros2 launch nav_bringup robot.launch.py mode:=match map:=localization/maps/arena.yaml motion:=true
 """
 from datetime import datetime
-import os
 from pathlib import Path
 import tempfile
 
@@ -15,15 +14,15 @@ from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import Node
 
-from nav_bringup.launch_parts import map_server, nav_planner
+from nav_bringup.launch_parts import ROOT, foxglove, map_server, nav_planner
 
 # Raw sensor data, so that a run can be replayed through a changed TriLIO or planner. The registered
-# cloud is left out: TriLIO makes it again from the raw data.
+# cloud is only here at 5 Hz, for viewing, when Foxglove runs: TriLIO makes it again from the raw data.
 RECORDED = [
     '/livox/lidar', '/livox/imu', '/gimbal/imu', '/gimbal/joint_states', '/chassis/wheel_velocity',
     '/chassis/link_status', '/trilio/odometry', '/trilio/odometry/corrected', '/trilio/localization/status',
     '/trilio/localization/pose', '/chassis/odometry', '/diagnostics', '/tf', '/tf_static', '/map', '/goal_pose',
-    '/cmd_vel', '/nav/path', '/nav/arrived', '/rosout',
+    '/cmd_vel', '/nav/path', '/nav/costmap', '/nav/arrived', '/trilio/cloud_registered_throttle', '/rosout',
 ]
 
 
@@ -82,17 +81,17 @@ def start(context):
 
 
 def generate_launch_description():
-    root = Path(os.environ.get('PIXI_PROJECT_ROOT', '.'))
     return LaunchDescription([
         DeclareLaunchArgument('mode', choices=['mapping', 'match'],
                               description='mapping records a new map, match localizes in one'),
-        DeclareLaunchArgument('map', default_value=str(root / 'localization/maps/arena.yaml'),
+        DeclareLaunchArgument('map', default_value=str(ROOT / 'localization/maps/arena.yaml'),
                               description='obstacle map for match mode. TriLIO\'s own map is named in match.toml'),
         DeclareLaunchArgument('motion', default_value='false', choices=['true', 'false'],
                               description='send velocities to the chassis'),
         DeclareLaunchArgument('lidar_ip', default_value='192.168.1.107'),
         DeclareLaunchArgument('host_ip', default_value='192.168.1.50', description="this PC's address"),
-        DeclareLaunchArgument('localization_dir', default_value=str(root / 'localization')),
+        DeclareLaunchArgument('localization_dir', default_value=str(ROOT / 'localization')),
         DeclareLaunchArgument('record_dir', default_value='~/nav_bags'),
+        *foxglove(),
         OpaqueFunction(function=start),
     ])

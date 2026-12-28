@@ -11,6 +11,7 @@ Sentry navigation for RoboMaster 2027. It starts from last season's
 | `src/nav_planner` | D*-Lite planner and velocity PID |
 | `src/nav_bringup` | Launch files, robot configuration and a simulated robot |
 | `localization` | TriLIO install, configuration and map tools |
+| `foxglove` | Operator view: bridge and layout |
 
 Topics and frames are in [docs/interfaces.md](docs/interfaces.md).
 

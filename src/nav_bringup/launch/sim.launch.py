@@ -7,11 +7,10 @@ from pathlib import Path
 from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument, OpaqueFunction
-from launch.conditions import IfCondition
 from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import Node
 
-from nav_bringup.launch_parts import map_server, nav_planner
+from nav_bringup.launch_parts import foxglove, map_server, nav_planner
 
 
 def start(context):
@@ -44,8 +43,6 @@ def generate_launch_description():
         DeclareLaunchArgument('gimbal_rate', default_value='0.0', description="base_link's turning rate, rad/s"),
         DeclareLaunchArgument('odometry_noise', default_value='0.0', description='standard deviation, m'),
         DeclareLaunchArgument('obstacles', default_value='', description='extra discs: x y radius x y radius ...'),
-        DeclareLaunchArgument('foxglove', default_value='false', description='serve ws://localhost:8765'),
         OpaqueFunction(function=start),
-        Node(package='foxglove_bridge', executable='foxglove_bridge', parameters=[{'address': '127.0.0.1'}],
-             condition=IfCondition(LaunchConfiguration('foxglove'))),
+        *foxglove(),
     ])

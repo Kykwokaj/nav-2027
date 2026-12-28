@@ -28,6 +28,7 @@ ros-jazzy-launch-testing-ament-cmake = "*"
 ros-jazzy-ament-cmake-gtest = "*"
 ros-jazzy-nav2-map-server = "*"
 ros-jazzy-foxglove-bridge = "*"
+ros-jazzy-topic-tools = "*"
 # livox_ros_driver2/msg/CustomMsg, which TriLIO subscribes to.
 ros-jazzy-livox-ros-driver2 = "*"
 # TriLIO's ROS node builds against these. rclrs links the example and test interfaces.
