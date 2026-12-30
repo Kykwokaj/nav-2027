@@ -22,3 +22,15 @@ pixi install
 pixi run build
 pixi run test
 ```
+
+## Start nav
+
+```sh
+ros2 launch nav_bringup robot.launch.py mode:=match motion:=true
+```
+## See data
+
+```sh
+rqt_graph
+ros2 launch nav_bringup robot.launch.py mode:=mapping foxglove:=true
+```
