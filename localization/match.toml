@@ -25,7 +25,7 @@ prior = "maps/arena.tlmap"
 relocalize = true
 # Where the MID360's IMU is when TriLIO starts, in the map frame. The arena is symmetric, so this
 # box is what tells the two ends apart. yaw_deg is the heading of the IMU's X axis.
-start_zone = { x = [-1.5, 1.5], y = [-1.5, 1.5], yaw_deg = [-180.0, 180.0] }
+start_zone = { x = [0.1, 2.1], y = [4.3, 6.3], yaw_deg = [-180.0, 180.0] }
 # IMU height in the map frame. Zero is the IMU's height when the map was recorded.
 height_m = 0.0
 
