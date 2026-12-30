@@ -1,0 +1,3 @@
+[submodule "localization/trilio"]
+	path = localization/trilio
+	url = https://github.com/trident-rm/trilio.git
